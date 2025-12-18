@@ -1,0 +1,48 @@
+---
+title: "TypeScript Best Practices in 2024"
+excerpt: "Modern TypeScript patterns and practices to write cleaner, more maintainable code. Covering generics, utility types, and more."
+publishedAt: "2024-12-05T00:00:00.000Z"
+featured: false
+tags: ["TypeScript", "Best Practices"]
+categories: ["Tutorial"]
+---
+
+# TypeScript Best Practices in 2024
+
+TypeScript continues to evolve. Here are modern patterns and practices to level up your code.
+
+## Strict Mode
+
+Always enable strict mode in tsconfig:
+
+```json
+{
+  "compilerOptions": {
+    "strict": true
+  }
+}
+```
+
+## Utility Types
+
+Master built-in utility types:
+
+```typescript
+type UserWithoutId = Omit<User, 'id'>;
+type ReadonlyUser = Readonly<User>;
+type PartialUser = Partial<User>;
+```
+
+## Type Guards
+
+Create type-safe guards for runtime checks:
+
+```typescript
+function isUser(obj: unknown): obj is User {
+  return typeof obj === 'object' && obj !== null && 'name' in obj;
+}
+```
+
+## Conclusion
+
+TypeScript's type system is powerful. Use it to catch errors early and document your code.
