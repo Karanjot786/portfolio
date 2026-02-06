@@ -1,7 +1,27 @@
 {
-  "name": "portfolio",
-  "version": "0.1.0",
-  "private": true,
+  "name": "modern-developer-portfolio",
+  "version": "1.0.0",
+  "description": "A stunning, customizable portfolio template built with Next.js 15, React 19, and Tailwind CSS 4. Features beautiful animations, dark mode, MDX blog, and more.",
+  "author": "Karanjot Singh",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YOUR_USERNAME/portfolio"
+  },
+  "homepage": "https://github.com/YOUR_USERNAME/portfolio#readme",
+  "bugs": {
+    "url": "https://github.com/YOUR_USERNAME/portfolio/issues"
+  },
+  "keywords": [
+    "portfolio",
+    "nextjs",
+    "react",
+    "tailwindcss",
+    "template",
+    "developer-portfolio",
+    "framer-motion",
+    "typescript"
+  ],
   "scripts": {
     "dev": "velite && next dev",
     "build": "velite && next build",
@@ -9,6 +29,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@hammadxcm/image-magnifier": "^0.4.2",
     "@hookform/resolvers": "^5.2.2",
     "@radix-ui/react-avatar": "^1.1.11",
     "@radix-ui/react-dialog": "^1.1.15",
@@ -18,12 +39,17 @@
     "@radix-ui/react-slot": "^1.2.4",
     "@radix-ui/react-tabs": "^1.1.13",
     "@radix-ui/react-tooltip": "^1.2.8",
+    "@react-three/drei": "^10.7.7",
+    "@react-three/fiber": "^9.4.2",
     "@studio-freight/lenis": "^1.0.42",
+    "@types/three": "^0.182.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
     "framer-motion": "^12.23.26",
+    "gsap": "^3.14.2",
     "lucide-react": "^0.561.0",
+    "motion": "^12.23.26",
     "next": "16.0.10",
     "react": "19.2.1",
     "react-dom": "19.2.1",
@@ -32,7 +58,9 @@
     "rehype-pretty-code": "^0.14.1",
     "rehype-slug": "^6.0.0",
     "shiki": "^3.20.0",
+    "swr": "^2.3.8",
     "tailwind-merge": "^3.4.0",
+    "three": "^0.182.0",
     "velite": "^0.3.1",
     "zod": "^4.2.1"
   },

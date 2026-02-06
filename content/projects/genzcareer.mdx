@@ -1,0 +1,160 @@
+---
+title: "GenZCareer"
+description: "AI-driven job search platform built for Gen Z professionals"
+publishedAt: "2025-01-01"
+featured: true
+status: "active"
+startDate: "2025-01"
+categories: ["Web", "AI/ML", "SaaS", "Startup"]
+techStack: ["Next.js", "React", "Python", "JavaScript", "AWS", "Docker"]
+metrics:
+  users: "Gen Z Job Seekers"
+  performance: "AI-powered matching"
+  coverage: "U.S. job market focus"
+---
+
+## Overview
+
+GenZCareer is an AI-driven platform designed to tackle youth unemployment by connecting Gen Z job seekers with opportunities that match their skills, interests, and career goals. Built from the ground up in under 3 months, this MVP demonstrates how AI can revolutionize the job search experience.
+
+## The Problem
+
+Gen Z faces unique challenges in the job market:
+
+- **Information Overload**: Hundreds of job boards with millions of listings
+- **Skill Mismatch**: Difficulty understanding which roles fit their skills
+- **Resume Barriers**: ATS systems reject qualified candidates
+- **Generic Advice**: One-size-fits-all career guidance doesn't work
+
+## Our Solution
+
+An intelligent platform that:
+
+1. **Aggregates Jobs**: Scrapes listings from multiple sources
+2. **Matches Intelligently**: AI recommends roles based on profiles
+3. **Builds Resumes**: Creates ATS-friendly resumes
+4. **Tracks Applications**: Monitors application status
+
+## Key Features
+
+### AI-Powered Job Matching
+```python
+from transformers import pipeline
+from sklearn.metrics.pairwise import cosine_similarity
+
+class JobMatcher:
+    def __init__(self):
+        self.encoder = pipeline("feature-extraction", 
+                                model="sentence-transformers/all-MiniLM-L6-v2")
+    
+    def match_jobs(self, user_profile: str, jobs: list[Job]) -> list[Match]:
+        profile_embedding = self.encode(user_profile)
+        
+        matches = []
+        for job in jobs:
+            job_embedding = self.encode(job.description)
+            score = cosine_similarity(profile_embedding, job_embedding)[0][0]
+            matches.append(Match(job=job, score=score))
+        
+        return sorted(matches, key=lambda m: m.score, reverse=True)
+```
+
+### Smart Resume Builder
+```typescript
+interface ResumeSection {
+  type: 'experience' | 'education' | 'skills' | 'projects';
+  content: string;
+  keywords: string[];
+}
+
+async function generateATSResume(
+  profile: UserProfile,
+  targetJob: Job
+): Promise<Resume> {
+  const keywords = await extractKeywords(targetJob.description);
+  
+  const sections = await Promise.all([
+    generateExperience(profile.experience, keywords),
+    generateSkills(profile.skills, keywords),
+    generateProjects(profile.projects, keywords),
+  ]);
+  
+  return optimizeForATS(sections, keywords);
+}
+```
+
+### Job Aggregation Pipeline
+```python
+from scrapy import Spider
+from kafka import KafkaProducer
+
+class JobSpider(Spider):
+    name = 'job_aggregator'
+    
+    def parse(self, response):
+        for job in response.css('.job-listing'):
+            yield {
+                'title': job.css('.title::text').get(),
+                'company': job.css('.company::text').get(),
+                'location': job.css('.location::text').get(),
+                'description': job.css('.description').get(),
+                'url': response.urljoin(job.css('a::attr(href)').get()),
+            }
+```
+
+## Architecture
+
+```
+┌─────────────────┐    ┌─────────────────┐
+│   Next.js App   │───▶│   FastAPI       │
+│   (Frontend)    │    │   (Backend)     │
+└────────┬────────┘    └────────┬────────┘
+         │                      │
+         ▼                      ▼
+┌─────────────────┐    ┌─────────────────┐
+│   PostgreSQL    │    │   Redis Cache   │
+│   (User Data)   │    │   (Sessions)    │
+└─────────────────┘    └─────────────────┘
+         │                      │
+         └──────────┬───────────┘
+                    ▼
+         ┌─────────────────┐
+         │   ML Pipeline   │
+         │  (Job Matching) │
+         └─────────────────┘
+```
+
+## Tech Stack Highlights
+
+| Layer | Technology | Why |
+|-------|------------|-----|
+| Frontend | Next.js 14 | Server components, fast navigation |
+| Backend | FastAPI | High performance, async support |
+| ML | HuggingFace | Pre-trained models, easy fine-tuning |
+| Jobs | Scrapy | Robust web scraping |
+| Queue | Kafka | Reliable job processing |
+| Deploy | AWS + Docker | Scalable infrastructure |
+
+## Roadmap
+
+### Launched ✅
+- Job aggregation from 10+ sources
+- AI-powered recommendations
+- Basic resume builder
+
+### In Progress 🚧
+- Application tracking
+- Interview preparation AI
+- Mobile app
+
+### Planned 📋
+- Recruiter platform
+- Skills assessment tests
+- Mentorship matching
+
+## Impact Goals
+
+- Help 10,000 Gen Z job seekers find employment
+- Reduce average job search time by 50%
+- Achieve 75% user satisfaction rate
+- Partner with 100+ companies for direct hiring

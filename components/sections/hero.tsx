@@ -3,11 +3,12 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { ArrowRight, ArrowDown, Github, ExternalLink } from "lucide-react";
-import { SiReact, SiNextdotjs, SiTypescript, SiNodedotjs, SiTailwindcss } from "react-icons/si";
 import { Button } from "@/components/ui/button";
 import { MagneticButton } from "@/components/shared/magnetic-button";
 import { LetterReveal } from "@/components/shared/text-reveal";
 import { GradientBlobs, GradientText } from "@/components/shared/gradient-blur";
+import { siteConfig } from "@/config/site.config";
+import { getFeaturedSkills } from "@/config/data/skills";
 
 // Animated Role Badge with micro-interactions
 interface RoleBadgeProps {
@@ -75,34 +76,12 @@ function RoleBadge({ icon, text, delay, colors }: RoleBadgeProps) {
     );
 }
 
-// Tech stack data with react-icons
-const techStack = [
-    {
-        name: "React",
-        color: "#61DAFB",
-        Icon: SiReact,
-    },
-    {
-        name: "Next.js",
-        color: "#ffffff",
-        Icon: SiNextdotjs,
-    },
-    {
-        name: "TypeScript",
-        color: "#3178C6",
-        Icon: SiTypescript,
-    },
-    {
-        name: "Node.js",
-        color: "#339933",
-        Icon: SiNodedotjs,
-    },
-    {
-        name: "Tailwind",
-        color: "#06B6D4",
-        Icon: SiTailwindcss,
-    },
-];
+// Get featured skills from config
+const techStack = getFeaturedSkills().map(skill => ({
+    name: skill.name,
+    color: skill.color,
+    Icon: skill.icon,
+}));
 
 // TechBadge with real icons and micro-interactions
 interface TechBadgeProps {
@@ -172,7 +151,7 @@ function TechBadge({ tech, index }: TechBadgeProps) {
 export function Hero() {
     return (
         <section className="relative min-h-[100dvh] flex items-center overflow-hidden">
-            {/* Background Effects */}
+            {/* Gradient Background Effects */}
             <GradientBlobs />
             <div className="noise absolute inset-0" />
 
@@ -215,14 +194,14 @@ export function Hero() {
                             icon="💻"
                             text="Full Stack Developer"
                             delay={1.0}
-                            colors={{ from: "#00ffff", to: "#7c3aed" }}
+                            colors={{ from: "#00ffff", to: "#00ffff" }}
                         />
                         {" "}&{" "}
                         <RoleBadge
                             icon="🌟"
                             text="Open-Source Contributor"
                             delay={1.2}
-                            colors={{ from: "#7c3aed", to: "#f472b6" }}
+                            colors={{ from: "#00ffff", to: "#00ffff" }}
                         />
                         . I craft beautiful, accessible, and performant web experiences
                         with modern technologies.
@@ -268,7 +247,7 @@ export function Hero() {
                                 className="group border-border hover:border-primary hover:bg-primary/10"
                             >
                                 <Link
-                                    href="https://github.com"
+                                    href={siteConfig.social.github}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                 >

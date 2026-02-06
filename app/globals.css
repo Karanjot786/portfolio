@@ -51,48 +51,48 @@
 /* Dark Mode First - Neo-Brutalist Palette */
 :root {
   --radius: 0.75rem;
-  
+
   /* Background layers */
   --background: #0a0a0b;
   --foreground: #fafafa;
-  
+
   /* Card & Popover */
   --card: #111113;
   --card-foreground: #fafafa;
   --popover: #111113;
   --popover-foreground: #fafafa;
-  
+
   /* Primary - Electric Cyan */
   --primary: #00ffff;
   --primary-foreground: #0a0a0b;
-  
+
   /* Secondary */
   --secondary: #1a1a1d;
   --secondary-foreground: #fafafa;
-  
+
   /* Muted */
   --muted: #222225;
   --muted-foreground: #a1a1aa;
-  
-  /* Accent - Violet */
-  --accent: #7c3aed;
-  --accent-foreground: #fafafa;
-  
+
+  /* Accent - Electric Cyan */
+  --accent: #00ffff;
+  --accent-foreground: #0a0a0b;
+
   /* Destructive */
   --destructive: #ef4444;
-  
+
   /* Borders */
   --border: rgba(255, 255, 255, 0.1);
   --input: rgba(255, 255, 255, 0.15);
   --ring: #00ffff;
-  
+
   /* Charts */
   --chart-1: #00ffff;
-  --chart-2: #7c3aed;
-  --chart-3: #f472b6;
+  --chart-2: #00ffff;
+  --chart-3: #00ffff;
   --chart-4: #22c55e;
   --chart-5: #f59e0b;
-  
+
   /* Sidebar */
   --sidebar: #111113;
   --sidebar-foreground: #fafafa;
@@ -118,8 +118,8 @@
   --secondary-foreground: #0a0a0b;
   --muted: #f4f4f5;
   --muted-foreground: #71717a;
-  --accent: #7c3aed;
-  --accent-foreground: #fafafa;
+  --accent: #00ffff;
+  --accent-foreground: #0a0a0b;
   --destructive: #ef4444;
   --border: rgba(0, 0, 0, 0.1);
   --input: rgba(0, 0, 0, 0.1);
@@ -130,16 +130,16 @@
   * {
     @apply border-border outline-ring/50;
   }
-  
+
   html {
     scroll-behavior: smooth;
   }
-  
+
   body {
     @apply bg-background text-foreground antialiased;
     font-feature-settings: "rlig" 1, "calt" 1;
   }
-  
+
   /* Custom selection */
   ::selection {
     background: rgba(0, 255, 255, 0.3);
@@ -153,21 +153,21 @@
     scrollbar-width: thin;
     scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
   }
-  
+
   .scrollbar-thin::-webkit-scrollbar {
     width: 6px;
     height: 6px;
   }
-  
+
   .scrollbar-thin::-webkit-scrollbar-track {
     background: transparent;
   }
-  
+
   .scrollbar-thin::-webkit-scrollbar-thumb {
     background: rgba(255, 255, 255, 0.2);
     border-radius: 3px;
   }
-  
+
   .scrollbar-thin::-webkit-scrollbar-thumb:hover {
     background: rgba(255, 255, 255, 0.3);
   }
@@ -178,15 +178,15 @@
   .glow {
     box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
   }
-  
+
   .glow-lg {
     box-shadow: 0 0 40px rgba(0, 255, 255, 0.4);
   }
-  
+
   .glow-accent {
     box-shadow: 0 0 20px rgba(124, 58, 237, 0.3);
   }
-  
+
   .text-glow {
     text-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
   }
@@ -196,20 +196,20 @@
 @layer utilities {
   .gradient-text {
     @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, #00ffff 0%, #7c3aed 50%, #f472b6 100%);
+    background-image: linear-gradient(135deg, #00ffff 0%, #00ffff 100%);
   }
-  
+
   .gradient-border {
     position: relative;
   }
-  
+
   .gradient-border::before {
     content: "";
     position: absolute;
     inset: 0;
     padding: 1px;
     border-radius: inherit;
-    background: linear-gradient(135deg, #00ffff 0%, #7c3aed 50%, #f472b6 100%);
+    background: linear-gradient(135deg, #00ffff 0%, #00ffff 100%);
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
@@ -223,7 +223,7 @@
   .noise {
     position: relative;
   }
-  
+
   .noise::after {
     content: "";
     position: absolute;
@@ -239,11 +239,11 @@
   .animate-float {
     animation: float 6s ease-in-out infinite;
   }
-  
+
   .animate-pulse-glow {
     animation: pulse-glow 2s ease-in-out infinite;
   }
-  
+
   .animate-gradient {
     background-size: 200% 200%;
     animation: gradient 8s ease infinite;
@@ -251,18 +251,24 @@
 }
 
 @keyframes float {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0px);
   }
+
   50% {
     transform: translateY(-20px);
   }
 }
 
 @keyframes pulse-glow {
-  0%, 100% {
+
+  0%,
+  100% {
     box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
   }
+
   50% {
     box-shadow: 0 0 40px rgba(0, 255, 255, 0.5);
   }
@@ -272,9 +278,11 @@
   0% {
     background-position: 0% 50%;
   }
+
   50% {
     background-position: 100% 50%;
   }
+
   100% {
     background-position: 0% 50%;
   }
@@ -285,23 +293,23 @@
   .text-display {
     @apply text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight;
   }
-  
+
   .text-headline {
     @apply text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight;
   }
-  
+
   .text-title {
     @apply text-2xl md:text-3xl font-semibold tracking-tight;
   }
-  
+
   .text-body-lg {
     @apply text-lg md:text-xl leading-relaxed;
   }
-  
+
   .text-body {
     @apply text-base leading-relaxed;
   }
-  
+
   .text-caption {
     @apply text-sm text-muted-foreground;
   }

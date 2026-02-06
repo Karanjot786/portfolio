@@ -6,6 +6,9 @@ import { useEffect, useState } from "react";
 import { SiReact, SiNextdotjs, SiTypescript, SiNodedotjs, SiPython, SiPostgresql, SiMongodb, SiDocker, SiAmazon, SiGraphql, SiTailwindcss, SiGit } from "react-icons/si";
 import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/shared/scroll-reveal";
 import { GradientText } from "@/components/shared/gradient-blur";
+import { GitHubCalendar } from "@/components/widgets/github-calendar";
+import { SpotifyNowPlaying } from "@/components/widgets/spotify-playing";
+import { siteConfig } from "@/config/site.config";
 
 // Skills with react-icons
 const skills = [
@@ -23,10 +26,11 @@ const skills = [
     { name: "Git", Icon: SiGit, color: "#F05032" },
 ];
 
+// Stats from site config
 const stats = [
-    { value: 5, suffix: "+", label: "Years Experience" },
-    { value: 50, suffix: "+", label: "Projects Completed" },
-    { value: 30, suffix: "+", label: "Open Source PRs" },
+    { value: siteConfig.stats.yearsOfExperience, suffix: "+", label: "Years Experience" },
+    { value: siteConfig.stats.projectsCompleted, suffix: "+", label: "Projects Completed" },
+    { value: siteConfig.stats.githubContributions, suffix: "+", label: "Open Source PRs" },
     { value: 10, suffix: "K+", label: "Lines of Code" },
 ];
 
@@ -97,11 +101,17 @@ export function About() {
                                         />
                                         {/* Center emoji with bounce */}
                                         <motion.div
-                                            className="absolute inset-8 flex items-center justify-center rounded-full border border-border bg-background text-8xl"
-                                            whileHover={{ scale: 1.1, rotate: 10 }}
+                                            className="absolute inset-8 flex items-center justify-center overflow-hidden rounded-full border border-border bg-background"
+                                            whileHover={{ scale: 1.1, rotate: 5 }}
                                             transition={{ type: "spring", stiffness: 400 }}
                                         >
-                                            👨‍💻
+                                            <Image
+                                                src="/images/avatar.png"
+                                                alt="Karanjot Singh"
+                                                fill
+                                                className="object-cover object-top"
+                                                priority
+                                            />
                                         </motion.div>
                                     </div>
                                 </div>
@@ -167,24 +177,12 @@ export function About() {
                                     whileInView={{ opacity: 1, y: 0 }}
                                     transition={{ delay: 0.1 }}
                                 >
-                                    I'm a Full Stack Developer with a passion for building products
-                                    that make a difference. With over 5 years of experience in web
-                                    development, I specialize in creating scalable, accessible, and
-                                    performant applications.
+                                    {siteConfig.author.bio.long}
                                 </motion.p>
                                 <motion.p
                                     initial={{ opacity: 0, y: 10 }}
                                     whileInView={{ opacity: 1, y: 0 }}
                                     transition={{ delay: 0.2 }}
-                                >
-                                    My journey in tech started with curiosity about how websites
-                                    work, and it has evolved into a career where I get to architect
-                                    complex systems and contribute to the open-source community.
-                                </motion.p>
-                                <motion.p
-                                    initial={{ opacity: 0, y: 10 }}
-                                    whileInView={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: 0.3 }}
                                 >
                                     When I'm not coding, you'll find me writing technical articles,
                                     mentoring aspiring developers, or exploring new technologies to
@@ -268,6 +266,52 @@ export function About() {
                         </StaggerItem>
                     ))}
                 </StaggerContainer>
+
+                {/* Widgets Section - GitHub & Spotify */}
+                <ScrollReveal className="mt-24">
+                    <div className="text-center mb-12">
+                        <span className="text-sm font-medium uppercase tracking-widest text-primary">
+                            Live Activity
+                        </span>
+                        <h3 className="mt-2 text-title">What I&apos;ve Been Up To</h3>
+                    </div>
+                </ScrollReveal>
+
+                <div className="grid gap-8 lg:grid-cols-3">
+                    {/* GitHub Calendar */}
+                    <ScrollReveal delay={0.1} className="lg:col-span-2">
+                        <motion.div
+                            whileHover={{ y: -5 }}
+                            transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                            className="rounded-2xl border border-border bg-card/50 p-6 backdrop-blur-sm"
+                        >
+                            <h4 className="mb-4 flex items-center gap-2 text-lg font-semibold">
+                                <span className="text-2xl">🔥</span>
+                                GitHub Contributions
+                            </h4>
+                            <GitHubCalendar
+                                username="Karanjot786"
+                                colorScheme="cyan"
+                            />
+                        </motion.div>
+                    </ScrollReveal>
+
+                    {/* Spotify Widget */}
+                    <ScrollReveal delay={0.2}>
+                        <div className="space-y-6">
+                            <motion.div
+                                whileHover={{ y: -5 }}
+                                transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                            >
+                                <h4 className="mb-4 flex items-center gap-2 text-lg font-semibold">
+                                    <span className="text-2xl">🎧</span>
+                                    Now Playing
+                                </h4>
+                                <SpotifyNowPlaying />
+                            </motion.div>
+                        </div>
+                    </ScrollReveal>
+                </div>
             </div>
         </section>
     );

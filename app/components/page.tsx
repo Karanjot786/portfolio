@@ -1,83 +1,38 @@
 "use client";
 
+import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { Search, Github, Copy, Check } from "lucide-react";
+import { Search, Github } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/shared/scroll-reveal";
 import { GradientText } from "@/components/shared/gradient-blur";
-import { useState } from "react";
-
-// UI Components data
-const uiComponents = [
-    {
-        slug: "magnetic-button",
-        name: "Magnetic Button",
-        description: "A button that magnetically attracts to the cursor on hover",
-        category: "Interactive",
-        tags: ["React", "Framer Motion"],
-        preview: "🧲",
-    },
-    {
-        slug: "text-reveal",
-        name: "Text Reveal",
-        description: "Animated text reveal with staggered letter animations",
-        category: "Animation",
-        tags: ["React", "Framer Motion"],
-        preview: "✨",
-    },
-    {
-        slug: "gradient-card",
-        name: "Gradient Card",
-        description: "Card with animated gradient border on hover",
-        category: "Cards",
-        tags: ["React", "Tailwind"],
-        preview: "🌈",
-    },
-    {
-        slug: "scroll-reveal",
-        name: "Scroll Reveal",
-        description: "Elements that animate in when scrolled into view",
-        category: "Animation",
-        tags: ["React", "Framer Motion"],
-        preview: "📜",
-    },
-    {
-        slug: "glow-button",
-        name: "Glow Button",
-        description: "Button with pulsing glow effect on hover",
-        category: "Interactive",
-        tags: ["React", "Tailwind"],
-        preview: "💡",
-    },
-    {
-        slug: "tilt-card",
-        name: "3D Tilt Card",
-        description: "Card that tilts based on mouse position with 3D effect",
-        category: "Interactive",
-        tags: ["React", "Framer Motion"],
-        preview: "🎴",
-    },
-];
-
-const categories = ["All", ...new Set(uiComponents.map((c) => c.category))];
+import { componentsData, getAllCategories } from "@/config/data/components";
+import { UIComponent } from "@/types/config";
 
 export default function ComponentsPage() {
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedCategory, setSelectedCategory] = useState("All");
 
-    const filteredComponents = uiComponents.filter((component) => {
-        const matchesSearch =
-            component.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            component.description.toLowerCase().includes(searchQuery.toLowerCase());
-        const matchesCategory =
-            selectedCategory === "All" || component.category === selectedCategory;
-        return matchesSearch && matchesCategory;
-    });
+    // Get all unique categories from config data
+    const categories = useMemo(() => {
+        return ["All", ...getAllCategories()];
+    }, []);
+
+    const filteredComponents = useMemo(() => {
+        return componentsData.filter((component) => {
+            const matchesSearch =
+                component.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                component.description.toLowerCase().includes(searchQuery.toLowerCase());
+            const matchesCategory =
+                selectedCategory === "All" || component.category === selectedCategory;
+            return matchesSearch && matchesCategory;
+        });
+    }, [searchQuery, selectedCategory]);
 
     return (
-        <div className="min-h-screen py-12">
+        <div className="min-h-screen pt-24 pb-12">
             <div className="mx-auto max-w-7xl px-6">
                 {/* Header */}
                 <ScrollReveal>
@@ -185,14 +140,7 @@ export default function ComponentsPage() {
 }
 
 interface ComponentCardProps {
-    component: {
-        slug: string;
-        name: string;
-        description: string;
-        category: string;
-        tags: string[];
-        preview: string;
-    };
+    component: UIComponent;
 }
 
 function ComponentCard({ component }: ComponentCardProps) {
@@ -271,4 +219,3 @@ function ComponentCard({ component }: ComponentCardProps) {
         </Link>
     );
 }
-

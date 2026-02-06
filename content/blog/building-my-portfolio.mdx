@@ -1,0 +1,362 @@
+---
+title: "Building My Portfolio: A Deep Dive into Modern Web Development"
+excerpt: "An in-depth look at how I built this portfolio from scratch using Next.js 15, TypeScript, Tailwind CSS, and a content-first approach with Velite. Learn about the architecture, design decisions, and the tech stack powering this site."
+publishedAt: "2026-01-01"
+featured: true
+tags: ["Next.js", "React", "TypeScript", "Portfolio", "Open Source", "Tailwind CSS", "Velite", "MDX"]
+categories: ["Web Development", "Tutorial", "Architecture"]
+author:
+  name: "Karanjot Singh"
+  avatar: "/images/avatar.jpg"
+  bio: "Full Stack Developer & Open Source Enthusiast"
+readTime: "15 min read"
+---
+
+## Introduction
+
+Welcome to my portfolio! This isn't just another developer website—it's a carefully crafted showcase of modern web development practices, designed to be both visually stunning and maintainable. In this post, I'll take you behind the scenes and explain every architectural decision, feature, and the reasoning behind the tech stack.
+
+Whether you're building your own portfolio or just curious about how modern web apps are structured, this deep dive will give you actionable insights.
+
+---
+
+## The Vision
+
+Before writing a single line of code, I defined three core principles:
+
+1. **Performance First**: The site must be blazing fast with excellent Core Web Vitals
+2. **Developer Experience**: Easy to maintain, update content, and contribute
+3. **Visual Excellence**: Premium design with smooth animations and micro-interactions
+
+---
+
+## Tech Stack Overview
+
+| Layer | Technology | Why |
+|-------|------------|-----|
+| **Framework** | Next.js 15 | App Router, React Server Components, built-in optimization |
+| **Language** | TypeScript | Type safety, better DX, fewer runtime errors |
+| **Styling** | Tailwind CSS + CSS Variables | Utility-first with design tokens |
+| **Components** | shadcn/ui | Accessible, customizable, no vendor lock-in |
+| **Content** | Velite + MDX | Type-safe content layer, markdown flexibility |
+| **Animations** | Framer Motion | Smooth, physics-based animations |
+| **Icons** | Lucide React + React Icons | Beautiful, consistent iconography |
+
+---
+
+## Architecture Deep Dive
+
+### Project Structure
+
+The codebase follows a clean, scalable architecture:
+
+```
+portfolio/
+├── app/                    # Next.js App Router pages
+│   ├── (routes)/          # Route groups
+│   ├── api/               # API routes (GitHub, Spotify, WakaTime)
+│   └── globals.css        # Global styles & CSS variables
+├── components/
+│   ├── ui/                # shadcn/ui components
+│   ├── sections/          # Page sections (Hero, FeaturedWork, etc.)
+│   ├── effects/           # Visual effects (cursor, scroll progress)
+│   ├── easter-eggs/       # Fun hidden features 🎮
+│   └── shared/            # Reusable components
+├── content/
+│   ├── blog/              # MDX blog posts
+│   └── projects/          # MDX project descriptions
+├── lib/
+│   ├── tech-icons.ts      # Tech stack icon mapping
+│   └── utils.ts           # Utility functions
+└── velite.config.ts       # Content schema definitions
+```
+
+### The Content Layer: Velite + MDX
+
+One of the most important decisions was choosing **Velite** for content management. Unlike traditional CMS solutions, Velite:
+
+- **Compiles at build time**: Content is type-safe and validated
+- **Uses MDX**: Full React components inside markdown
+- **Generates TypeScript types**: No runtime errors from content
+
+Here's how the blog collection is defined:
+
+```typescript
+const blog = defineCollection({
+    name: "Post",
+    pattern: "blog/**/*.mdx",
+    schema: s.object({
+        slug: s.path(),
+        title: s.string().max(99),
+        excerpt: s.string().max(999),
+        content: s.mdx(),
+        publishedAt: s.isodate(),
+        featured: s.boolean().default(false),
+        tags: s.array(s.string()).default([]),
+        categories: s.array(s.string()).default([]),
+        author: s.object({
+            name: s.string(),
+            avatar: s.string(),
+            bio: s.string(),
+        }),
+        readTime: s.string().optional(),
+    }),
+});
+```
+
+### Open Source Ready
+
+The project data architecture was designed with contributors in mind:
+
+**Adding a new project is simple:**
+1. Create `content/projects/my-project.mdx`
+2. Fill in the frontmatter (title, description, techStack)
+3. Write the content in MDX
+4. Submit a PR!
+
+Tech stack icons are mapped from simple strings:
+
+```typescript
+// lib/tech-icons.ts
+export const techIcons = {
+    "React": { icon: SiReact, color: "#61DAFB" },
+    "Python": { icon: SiPython, color: "#3776AB" },
+    "Next.js": { icon: SiNextdotjs, color: "#ffffff" },
+    // ... more mappings
+};
+```
+
+This means contributors don't need to understand TypeScript—just add their tech to the mapping!
+
+---
+
+## Design System
+
+### CSS Variables & Theming
+
+The entire design is built on CSS variables, making theming trivial:
+
+```css
+:root {
+    --background: 0 0% 4%;
+    --foreground: 0 0% 98%;
+    --primary: 180 100% 50%;    /* Cyan accent */
+    --accent: 263 70% 50%;      /* Purple secondary */
+    --muted: 0 0% 50%;
+    --border: 0 0% 14%;
+}
+```
+
+### Typography Scale
+
+Custom classes ensure consistent typography:
+
+```css
+.text-headline {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.text-title {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 600;
+}
+```
+
+### Gradient Text
+
+The signature cyan-to-purple gradient:
+
+```css
+.gradient-text {
+    background: linear-gradient(135deg, #00ffff, #7c3aed);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+```
+
+---
+
+## Interactive Features
+
+### Custom Cursor
+
+A clean, reading-focused cursor that adapts to context:
+
+| Context | Cursor Style |
+|---------|-------------|
+| Default | Small white dot with outer ring |
+| Text | Subtle I-beam indicator |
+| Links/Buttons | Pulsing cyan ring |
+| Inputs | Hidden (native cursor) |
+
+### Scroll Progress
+
+A subtle progress bar at the top shows reading progress on long pages.
+
+### Easter Eggs 🎮
+
+The site includes hidden surprises:
+
+- **Konami Code** (↑↑↓↓←→←→BA): Confetti celebration!
+- **Matrix Rain**: Type "matrix" anywhere for a Neo-style effect
+- **Logo Secret**: Click the logo 5 times quickly
+- **Console Art**: Open DevTools for a custom greeting
+
+---
+
+## API Integrations
+
+### GitHub Contributions
+
+Real-time contribution calendar fetched from GitHub's GraphQL API:
+
+```typescript
+// api/github/contributions/route.ts
+const query = `
+  query($username: String!) {
+    user(login: $username) {
+      contributionsCollection {
+        contributionCalendar {
+          totalContributions
+          weeks {
+            contributionDays {
+              date
+              contributionCount
+              color
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+```
+
+### Spotify Now Playing
+
+Shows what I'm currently listening to (when available).
+
+### WakaTime Coding Stats
+
+Weekly breakdown of languages, projects, and coding hours.
+
+---
+
+## Performance Optimization
+
+### Build-Time Rendering
+
+All pages are statically generated at build time, ensuring:
+- Instant page loads
+- Excellent SEO
+- Minimal JavaScript sent to client
+
+### Image Optimization
+
+Next.js Image component with:
+- Automatic WebP/AVIF conversion
+- Lazy loading
+- Responsive srcset
+
+### Font Loading
+
+Using `next/font` for zero layout shift:
+
+```typescript
+import { Inter } from 'next/font/google';
+
+const inter = Inter({ 
+    subsets: ['latin'],
+    display: 'swap',
+});
+```
+
+---
+
+## Animation Philosophy
+
+Animations follow three principles:
+
+1. **Purposeful**: Every animation serves a function (feedback, focus, or delight)
+2. **Performant**: Only animate transform/opacity (GPU-accelerated)
+3. **Restrained**: Subtle micro-interactions, not overwhelming motion
+
+Example using Framer Motion:
+
+```tsx
+<motion.div
+    initial={{ opacity: 0, y: 20 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ type: "spring", stiffness: 300, damping: 20 }}
+>
+    {/* Content */}
+</motion.div>
+```
+
+---
+
+## Deployment
+
+The site is deployed on **Vercel** with:
+
+- **Automatic deploys** on push to main
+- **Preview environments** for pull requests
+- **Edge caching** for global performance
+- **Analytics** for monitoring
+
+---
+
+## Contributing
+
+This portfolio is open source! Here's how you can contribute:
+
+### Adding a Blog Post
+
+1. Create `content/blog/your-post.mdx`
+2. Add frontmatter (title, excerpt, publishedAt, tags)
+3. Write your content
+4. Run `npx velite` to validate
+5. Submit a PR
+
+### Adding a Project
+
+1. Create `content/projects/your-project.mdx`
+2. Fill in the frontmatter
+3. Add tech stack icons to `lib/tech-icons.ts` if needed
+4. Submit a PR
+
+---
+
+## Lessons Learned
+
+Building this portfolio taught me:
+
+1. **Content Architecture Matters**: Velite's type-safe approach prevents bugs
+2. **Design Tokens Scale**: CSS variables make consistent theming easy
+3. **Animations Need Restraint**: Less is more for professional feel
+4. **Open Source Design**: Make it easy for others to contribute
+
+---
+
+## What's Next?
+
+Future enhancements planned:
+
+- [ ] Dark/light theme toggle
+- [ ] Blog search functionality
+- [ ] Newsletter integration
+- [ ] More Easter eggs!
+
+---
+
+## Conclusion
+
+This portfolio represents months of iteration and refinement. Every component, animation, and architectural decision was made with intention. I hope this deep dive inspires you to build your own dream portfolio.
+
+**The code is open source**—feel free to explore, learn from it, and contribute!
+
+If you have questions or suggestions, reach out on [GitHub](https://github.com/karanjot786) or [LinkedIn](https://linkedin.com/in/karanjotxsingh).
+
+Happy coding! 🚀

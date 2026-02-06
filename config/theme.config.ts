@@ -3,7 +3,7 @@ import { ThemeConfig } from "@/types/config";
 export const themeConfig: ThemeConfig = {
     colors: {
         primary: "#00ffff", // Cyan
-        accent: "#7c3aed", // Purple
+        accent: "#00ffff", // Cyan (solid color theme)
     },
 
     fonts: {

@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ScrollReveal } from "@/components/shared/scroll-reveal";
 import { GradientBlobs, GradientText } from "@/components/shared/gradient-blur";
 import { MagneticButton } from "@/components/shared/magnetic-button";
+import { siteConfig } from "@/config/site.config";
 
 const contactSchema = z.object({
     name: z.string().min(2, "Name must be at least 2 characters"),
@@ -21,11 +22,12 @@ const contactSchema = z.object({
 
 type ContactFormData = z.infer<typeof contactSchema>;
 
+// Social links from site config
 const socialLinks = [
-    { href: "https://github.com", icon: Github, label: "GitHub" },
-    { href: "https://twitter.com", icon: Twitter, label: "Twitter" },
-    { href: "https://linkedin.com", icon: Linkedin, label: "LinkedIn" },
-    { href: "mailto:hello@example.com", icon: Mail, label: "Email" },
+    { href: siteConfig.social.github, icon: Github, label: "GitHub" },
+    { href: siteConfig.social.twitter, icon: Twitter, label: "Twitter" },
+    { href: siteConfig.social.linkedin, icon: Linkedin, label: "LinkedIn" },
+    { href: `mailto:${siteConfig.social.email}`, icon: Mail, label: "Email" },
 ];
 
 export function Contact() {
@@ -84,17 +86,17 @@ export function Contact() {
                                         Email
                                     </p>
                                     <a
-                                        href="mailto:hello@karanjot.dev"
+                                        href={`mailto:${siteConfig.social.email}`}
                                         className="mt-1 text-lg font-medium hover:text-primary transition-colors"
                                     >
-                                        hello@karanjot.dev
+                                        {siteConfig.social.email}
                                     </a>
                                 </div>
                                 <div>
                                     <p className="text-sm font-medium text-muted-foreground">
                                         Location
                                     </p>
-                                    <p className="mt-1 text-lg font-medium">India 🇮🇳</p>
+                                    <p className="mt-1 text-lg font-medium">{siteConfig.author.location.country} 🇮🇳</p>
                                 </div>
                                 <div>
                                     <p className="text-sm font-medium text-muted-foreground">

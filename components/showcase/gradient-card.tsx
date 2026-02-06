@@ -1,14 +1,14 @@
 import { ComponentProp } from "@/types/config";
 
 export const meta = {
-    slug: "gradient-card",
-    name: "Gradient Card",
-    description: "Card with animated gradient border on hover",
-    category: "Cards" as const,
-    tags: ["React", "Tailwind"],
-    preview: "🌈",
-    dependencies: [],
-    github: "https://github.com",
+  slug: "gradient-card",
+  name: "Gradient Card",
+  description: "Card with animated gradient border on hover",
+  category: "Cards" as const,
+  tags: ["React", "Tailwind"],
+  preview: "🌈",
+  dependencies: [],
+  github: "https://github.com",
 };
 
 export const code = `interface GradientCardProps {
@@ -39,7 +39,7 @@ export function GradientCard({ children, className }: GradientCardProps) {
   inset: 0;
   padding: 1px;
   border-radius: inherit;
-  background: linear-gradient(135deg, #00ffff 0%, #7c3aed 50%, #f472b6 100%);
+  background: #00ffff;
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
@@ -58,16 +58,16 @@ export function Example() {
 }`;
 
 export const props: ComponentProp[] = [
-    {
-        name: "children",
-        type: "ReactNode",
-        default: "-",
-        description: "Card content",
-    },
-    {
-        name: "className",
-        type: "string",
-        default: "-",
-        description: "Additional CSS classes",
-    },
+  {
+    name: "children",
+    type: "ReactNode",
+    default: "-",
+    description: "Card content",
+  },
+  {
+    name: "className",
+    type: "string",
+    default: "-",
+    description: "Additional CSS classes",
+  },
 ];

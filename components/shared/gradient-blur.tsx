@@ -30,9 +30,9 @@ export function GradientBlobs({ className }: GradientBlobsProps) {
                 }}
             />
 
-            {/* Secondary blob - Violet */}
+            {/* Secondary blob - Cyan darker */}
             <motion.div
-                className="absolute -right-40 top-1/3 h-96 w-96 rounded-full bg-accent/20 blur-3xl"
+                className="absolute -right-40 top-1/3 h-96 w-96 rounded-full bg-primary/20 blur-3xl"
                 animate={{
                     x: [0, -80, -40, 0],
                     y: [0, 80, 40, 0],
@@ -45,9 +45,9 @@ export function GradientBlobs({ className }: GradientBlobsProps) {
                 }}
             />
 
-            {/* Tertiary blob - Pink */}
+            {/* Tertiary blob - Cyan light */}
             <motion.div
-                className="absolute -bottom-20 left-1/3 h-72 w-72 rounded-full bg-pink-500/20 blur-3xl"
+                className="absolute -bottom-20 left-1/3 h-72 w-72 rounded-full bg-primary/15 blur-3xl"
                 animate={{
                     x: [0, 60, -30, 0],
                     y: [0, -40, 30, 0],
@@ -72,7 +72,7 @@ export function GradientText({ children, className }: GradientTextProps) {
     return (
         <span
             className={cn(
-                "bg-gradient-to-r from-primary via-accent to-pink-400 bg-clip-text text-transparent",
+                "text-primary",
                 className
             )}
         >

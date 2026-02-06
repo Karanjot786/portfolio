@@ -5,39 +5,10 @@ import Link from "next/link";
 import { ArrowUpRight, Clock, Calendar } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/shared/scroll-reveal";
+import { getRecentBlogPosts } from "@/lib/blog";
 
-const blogPosts = [
-    {
-        slug: "building-accessible-components",
-        title: "Building Accessible React Components",
-        excerpt:
-            "A comprehensive guide to creating inclusive web components that work for everyone.",
-        date: "Dec 15, 2024",
-        readTime: "8 min",
-        tags: ["React", "Accessibility"],
-        featured: true,
-    },
-    {
-        slug: "nextjs-performance-tips",
-        title: "Next.js Performance Optimization Tips",
-        excerpt:
-            "Learn how to make your Next.js applications blazing fast with these proven techniques.",
-        date: "Dec 10, 2024",
-        readTime: "12 min",
-        tags: ["Next.js", "Performance"],
-        featured: false,
-    },
-    {
-        slug: "typescript-best-practices",
-        title: "TypeScript Best Practices in 2024",
-        excerpt:
-            "Modern TypeScript patterns and practices to write cleaner, more maintainable code.",
-        date: "Dec 5, 2024",
-        readTime: "10 min",
-        tags: ["TypeScript", "Best Practices"],
-        featured: false,
-    },
-];
+// Get recent blog posts
+const blogPosts = getRecentBlogPosts(3);
 
 export function BlogPreview() {
     return (

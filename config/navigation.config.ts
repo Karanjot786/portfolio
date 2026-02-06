@@ -4,16 +4,16 @@ import { Home, FolderOpen, FileText, Layout, Mail } from "lucide-react";
 export const navigationConfig: NavigationConfig = {
     mainNav: [
         { label: "Home", href: "/", icon: Home },
-        { label: "Projects", href: "/projects", icon: FolderOpen },
         { label: "Blog", href: "/blog", icon: FileText },
+        { label: "Projects", href: "/projects", icon: FolderOpen },
         { label: "Components", href: "/components", icon: Layout },
         { label: "Contact", href: "/#contact", icon: Mail },
     ],
 
     mobileNav: [
         { label: "Home", href: "/" },
-        { label: "Projects", href: "/projects" },
         { label: "Blog", href: "/blog" },
+        { label: "Projects", href: "/projects" },
         { label: "Components", href: "/components" },
         { label: "Contact", href: "/#contact" },
     ],
@@ -24,8 +24,8 @@ export const navigationConfig: NavigationConfig = {
                 title: "Quick Links",
                 links: [
                     { label: "Home", href: "/" },
-                    { label: "Projects", href: "/projects" },
                     { label: "Blog", href: "/blog" },
+                    { label: "Projects", href: "/projects" },
                     { label: "Components", href: "/components" },
                 ],
             },
@@ -43,17 +43,17 @@ export const navigationConfig: NavigationConfig = {
     social: [
         {
             platform: "GitHub",
-            href: "https://github.com/yourusername",
-            icon: Home, // Replace with actual social icons
+            href: "https://github.com/karanjot786",
+            icon: Home,
         },
         {
             platform: "Twitter",
-            href: "https://twitter.com/yourusername",
+            href: "https://x.com/Karanjotdulay",
             icon: Home,
         },
         {
             platform: "LinkedIn",
-            href: "https://linkedin.com/in/yourusername",
+            href: "https://www.linkedin.com/in/karanjot786/",
             icon: Home,
         },
     ],

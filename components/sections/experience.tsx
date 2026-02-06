@@ -2,85 +2,26 @@
 
 import { motion } from "framer-motion";
 import { Briefcase, Calendar, MapPin, ExternalLink, ChevronRight } from "lucide-react";
-import { SiReact, SiNextdotjs, SiTypescript, SiNodedotjs, SiPython, SiPostgresql, SiTailwindcss, SiAmazon, SiDocker, SiGraphql, SiMongodb, SiRedis, SiGit } from "react-icons/si";
 import { Badge } from "@/components/ui/badge";
 import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/shared/scroll-reveal";
 import { GradientText } from "@/components/shared/gradient-blur";
-import Link from "next/link";
+import { getAllExperience, getTotalYearsOfExperience } from "@/config/data/experience";
+import type { Experience } from "@/types/config";
 
-// Tech icon mapping
-const techIcons: Record<string, { icon: React.ComponentType<{ className?: string }>; color: string }> = {
-    "React": { icon: SiReact, color: "#61DAFB" },
-    "Next.js": { icon: SiNextdotjs, color: "#ffffff" },
-    "TypeScript": { icon: SiTypescript, color: "#3178C6" },
-    "Node.js": { icon: SiNodedotjs, color: "#339933" },
-    "Python": { icon: SiPython, color: "#3776AB" },
-    "PostgreSQL": { icon: SiPostgresql, color: "#4169E1" },
-    "Tailwind": { icon: SiTailwindcss, color: "#06B6D4" },
-    "AWS": { icon: SiAmazon, color: "#FF9900" },
-    "Docker": { icon: SiDocker, color: "#2496ED" },
-    "GraphQL": { icon: SiGraphql, color: "#E10098" },
-    "MongoDB": { icon: SiMongodb, color: "#47A248" },
-    "Redis": { icon: SiRedis, color: "#DC382D" },
-    "Git": { icon: SiGit, color: "#F05032" },
-};
+// Get experience data from config
+const experiences = getAllExperience();
+const totalYears = getTotalYearsOfExperience();
 
-// Work experience data
-const experiences = [
-    {
-        id: 1,
-        role: "Senior Full Stack Developer",
-        company: "TechCorp Inc.",
-        companyUrl: "https://example.com",
-        location: "San Francisco, CA",
-        type: "Full-time",
-        period: "2022 - Present",
-        description: "Leading development of enterprise-scale web applications. Architecting microservices and mentoring junior developers. Driving technical decisions and implementing best practices.",
-        highlights: [
-            "Led migration of monolithic app to microservices, improving scalability by 300%",
-            "Reduced page load times by 60% through performance optimization",
-            "Mentored team of 5 junior developers",
-            "Implemented CI/CD pipeline reducing deployment time by 80%",
-        ],
-        technologies: ["React", "Next.js", "TypeScript", "Node.js", "PostgreSQL", "AWS", "Docker"],
-        current: true,
-    },
-    {
-        id: 2,
-        role: "Full Stack Developer",
-        company: "StartupXYZ",
-        companyUrl: "https://example.com",
-        location: "Remote",
-        type: "Full-time",
-        period: "2020 - 2022",
-        description: "Developed and maintained multiple client-facing applications. Collaborated with design team to implement pixel-perfect UIs with smooth animations.",
-        highlights: [
-            "Built real-time collaboration features serving 10k+ daily users",
-            "Developed mobile-first responsive designs",
-            "Integrated third-party APIs and payment systems",
-            "Reduced bug reports by 40% through comprehensive testing",
-        ],
-        technologies: ["React", "TypeScript", "Node.js", "MongoDB", "GraphQL", "Tailwind"],
-        current: false,
-    },
-    {
-        id: 3,
-        role: "Frontend Developer",
-        company: "Digital Agency Co.",
-        companyUrl: "https://example.com",
-        location: "New York, NY",
-        type: "Full-time",
-        period: "2018 - 2020",
-        description: "Created interactive web experiences for various clients across industries. Focused on accessibility and performance optimization.",
-        highlights: [
-            "Delivered 20+ client projects on time and within budget",
-            "Achieved 95+ Lighthouse scores across all projects",
-            "Introduced component library reducing development time by 30%",
-        ],
-        technologies: ["React", "TypeScript", "Tailwind", "Git"],
-        current: false,
-    },
-];
+// Format date for display
+function formatDate(dateString: string): string {
+    const date = new Date(dateString);
+    return date.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+}
+
+// Format location type for display
+function formatLocationType(type: string): string {
+    return type.charAt(0).toUpperCase() + type.slice(1);
+}
 
 export function Experience() {
     return (
@@ -209,7 +150,7 @@ function ExperienceCard({ experience, index }: ExperienceCardProps) {
                         <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
                             <div className="flex items-center gap-1">
                                 <Calendar className="h-4 w-4" />
-                                <span>{experience.period}</span>
+                                <span>{formatDate(experience.startDate)} – {experience.current ? "Present" : formatDate(experience.endDate!)}</span>
                             </div>
                             <div className="flex items-center gap-1">
                                 <MapPin className="h-4 w-4" />
@@ -252,40 +193,32 @@ function ExperienceCard({ experience, index }: ExperienceCardProps) {
                     {/* Technologies */}
                     <div className="mt-6 flex flex-wrap gap-2">
                         {experience.technologies.map((tech, i) => {
-                            const techInfo = techIcons[tech];
-                            if (techInfo) {
-                                const Icon = techInfo.icon;
-                                return (
-                                    <motion.div
-                                        key={tech}
-                                        initial={{ opacity: 0, scale: 0.5 }}
-                                        animate={{ opacity: 1, scale: 1 }}
-                                        transition={{
-                                            delay: 0.05 * i,
-                                            type: "spring",
-                                            stiffness: 200,
-                                        }}
-                                    >
-                                        <Badge
-                                            variant="secondary"
-                                            className="group/badge flex items-center gap-1.5 bg-secondary/50 text-xs transition-all hover:scale-105 hover:bg-secondary cursor-default"
-                                        >
-                                            <motion.span
-                                                style={{ color: techInfo.color }}
-                                                whileHover={{ rotate: 360, scale: 1.2 }}
-                                                transition={{ duration: 0.4 }}
-                                            >
-                                                <Icon className="h-3 w-3" />
-                                            </motion.span>
-                                            {tech}
-                                        </Badge>
-                                    </motion.div>
-                                );
-                            }
+                            const Icon = tech.icon;
                             return (
-                                <Badge key={tech} variant="secondary" className="bg-secondary/50 text-xs">
-                                    {tech}
-                                </Badge>
+                                <motion.div
+                                    key={tech.name}
+                                    initial={{ opacity: 0, scale: 0.5 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    transition={{
+                                        delay: 0.05 * i,
+                                        type: "spring",
+                                        stiffness: 200,
+                                    }}
+                                >
+                                    <Badge
+                                        variant="secondary"
+                                        className="group/badge flex items-center gap-1.5 bg-secondary/50 text-xs transition-all hover:scale-105 hover:bg-secondary cursor-default"
+                                    >
+                                        <motion.span
+                                            style={{ color: tech.color }}
+                                            whileHover={{ rotate: 360, scale: 1.2 }}
+                                            transition={{ duration: 0.4 }}
+                                        >
+                                            <Icon className="h-3 w-3" />
+                                        </motion.span>
+                                        {tech.name}
+                                    </Badge>
+                                </motion.div>
                             );
                         })}
                     </div>

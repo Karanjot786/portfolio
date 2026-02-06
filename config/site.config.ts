@@ -1,34 +1,34 @@
 import { SiteConfig } from "@/types/config";
 
 export const siteConfig: SiteConfig = {
-    name: "Portfolio",
-    title: "Your Name - Full Stack Developer",
+    name: "Karanjot Singh",
+    title: "Karanjot Singh | Full Stack Developer & Open-Source Contributor",
     tagline: "Building exceptional digital experiences",
     description:
-        "Full Stack Developer specializing in React, Next.js, and TypeScript. Creating scalable, accessible, and performant web applications.",
-    url: "https://yoursite.com",
+        "Full Stack Developer and Open-Source Contributor. Building beautiful, accessible, and performant web experiences with React, Next.js, and TypeScript.",
+    url: "https://karanjot.co.in",
     ogImage: "/images/og/og-default.jpg",
 
     author: {
-        name: "Your Name",
-        email: "your.email@example.com",
-        avatar: "/images/avatar.jpg",
+        name: "Karanjot Singh",
+        email: "karanjot@genzcareer.in",
+        avatar: "/images/avatar.png",
         bio: {
-            short: "Full Stack Developer passionate about creating exceptional digital experiences.",
-            long: "I'm a Full Stack Developer with a passion for building products that make a difference. With over 5 years of experience in web development, I specialize in creating scalable, accessible, and performant applications. My journey in tech started with curiosity about how websites work, and it has evolved into a career where I get to architect complex systems and contribute to the open-source community.",
+            short: "Full Stack Developer & Open-Source Contributor. Building beautiful, accessible, and performant web experiences.",
+            long: "I'm a Full Stack Developer with a passion for building products that make a difference. I specialize in creating scalable, accessible, and performant applications using modern technologies like React, Next.js, and TypeScript. My journey in tech started with curiosity about how websites work, and it has evolved into a career where I get to architect complex systems and contribute to the open-source community.",
         },
         location: {
-            city: "Your City",
-            country: "Your Country",
-            timezone: "UTC+0",
+            city: "India",
+            country: "India",
+            timezone: "UTC+5:30",
         },
     },
 
     social: {
-        github: "https://github.com/yourusername",
-        twitter: "https://twitter.com/yourusername",
-        linkedin: "https://linkedin.com/in/yourusername",
-        email: "your.email@example.com",
+        github: "https://github.com/karanjot786",
+        twitter: "https://x.com/Karanjotdulay",
+        linkedin: "https://www.linkedin.com/in/karanjot786/",
+        email: "karanjot@genzcareer.in",
     },
 
     stats: {

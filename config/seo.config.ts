@@ -1,12 +1,13 @@
 import { SEOConfig } from "@/types/config";
 
 export const seoConfig: SEOConfig = {
-    defaultTitle: "Your Name - Full Stack Developer",
-    titleTemplate: "%s | Your Name",
+    defaultTitle: "Karanjot Singh | Full Stack Developer & Open-Source Contributor",
+    titleTemplate: "%s | Karanjot Singh",
     defaultDescription:
-        "Full Stack Developer specializing in React, Next.js, and TypeScript. Creating scalable, accessible, and performant web applications.",
+        "Full Stack Developer and Open-Source Contributor. Building beautiful, accessible, and performant web experiences with React, Next.js, and TypeScript.",
     keywords: [
         "Full Stack Developer",
+        "Open Source",
         "React Developer",
         "Next.js",
         "TypeScript",
@@ -14,40 +15,41 @@ export const seoConfig: SEOConfig = {
         "Frontend Development",
         "Backend Development",
         "Software Engineer",
+        "UI Components",
     ],
-    author: "Your Name",
+    author: "Karanjot Singh",
     language: "en",
-    canonicalUrl: "https://yoursite.com",
+    canonicalUrl: "https://karanjot.co.in",
 
     openGraph: {
         type: "website",
         locale: "en_US",
-        siteName: "Your Name Portfolio",
+        siteName: "Karanjot Singh",
         images: [
             {
-                url: "https://yoursite.com/images/og/og-default.jpg",
+                url: "https://karanjot.co.in/images/og/og-default.jpg",
                 width: 1200,
                 height: 630,
-                alt: "Your Name - Full Stack Developer",
+                alt: "Karanjot Singh - Full Stack Developer",
             },
         ],
     },
 
     twitter: {
-        handle: "@yourusername",
-        site: "@yourusername",
+        handle: "@Karanjotdulay",
+        site: "@Karanjotdulay",
         cardType: "summary_large_image",
     },
 
     structuredData: {
         person: {
-            name: "Your Name",
+            name: "Karanjot Singh",
             jobTitle: "Full Stack Developer",
-            url: "https://yoursite.com",
+            url: "https://karanjot.co.in",
             sameAs: [
-                "https://github.com/yourusername",
-                "https://twitter.com/yourusername",
-                "https://linkedin.com/in/yourusername",
+                "https://github.com/karanjot786",
+                "https://x.com/Karanjotdulay",
+                "https://www.linkedin.com/in/karanjot786/",
             ],
         },
     },

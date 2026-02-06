@@ -4,6 +4,9 @@ import "./globals.css";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { SmoothScrollProvider } from "@/components/providers/smooth-scroll";
+import { GlobalEffects } from "@/components/providers/global-effects";
+import { siteConfig } from "@/config/site.config";
+import { seoConfig } from "@/config/seo.config";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -32,37 +35,27 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Karanjot | Full Stack Developer & Open-Source Contributor",
-    template: "%s | Karanjot",
+    default: seoConfig.defaultTitle,
+    template: seoConfig.titleTemplate,
   },
-  description:
-    "Full Stack Developer and Open-Source Contributor. Building beautiful, accessible, and performant web experiences with React, Next.js, and TypeScript.",
-  keywords: [
-    "Full Stack Developer",
-    "Open Source",
-    "React",
-    "Next.js",
-    "TypeScript",
-    "Web Developer",
-    "UI Components",
-  ],
-  authors: [{ name: "Karanjot" }],
-  creator: "Karanjot",
+  description: seoConfig.defaultDescription,
+  keywords: seoConfig.keywords,
+  authors: [{ name: siteConfig.author.name }],
+  creator: siteConfig.author.name,
   openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: "https://karanjot.dev",
-    siteName: "Karanjot",
-    title: "Karanjot | Full Stack Developer & Open-Source Contributor",
-    description:
-      "Full Stack Developer and Open-Source Contributor. Building beautiful, accessible, and performant web experiences.",
+    type: seoConfig.openGraph.type as "website",
+    locale: seoConfig.openGraph.locale,
+    url: siteConfig.url,
+    siteName: seoConfig.openGraph.siteName,
+    title: seoConfig.defaultTitle,
+    description: seoConfig.defaultDescription,
+    images: seoConfig.openGraph.images,
   },
   twitter: {
-    card: "summary_large_image",
-    title: "Karanjot | Full Stack Developer",
-    description:
-      "Full Stack Developer and Open-Source Contributor. Building beautiful, accessible, and performant web experiences.",
-    creator: "@karanjot",
+    card: seoConfig.twitter.cardType as "summary_large_image",
+    title: seoConfig.defaultTitle,
+    description: seoConfig.defaultDescription,
+    creator: seoConfig.twitter.handle,
   },
   robots: {
     index: true,
@@ -76,11 +69,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang={seoConfig.language} className="dark">
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${syne.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} antialiased scrollbar-thin`}
       >
         <SmoothScrollProvider>
+          <GlobalEffects />
           <div className="relative min-h-screen flex flex-col">
             <Header />
             <main className="flex-1">{children}</main>

@@ -2,11 +2,13 @@
 
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Calendar, Clock, ArrowLeft, Share2, Twitter, Linkedin, LinkIcon } from "lucide-react";
+import { Calendar, Clock, ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { MDXContent } from "@/components/mdx/mdx-content";
+import { ShareButtons } from "@/components/blog/share-buttons";
 import { use } from "react";
 import { blog } from ".velite";
 
@@ -32,7 +34,8 @@ type Params = Promise<{ slug: string }>;
 
 export default function BlogPostPage({ params }: { params: Params }) {
     const { slug } = use(params);
-    const post = blog.find((p) => p.slug === slug);
+    // Velite slugs include 'blog/' prefix, so we prepend it for matching
+    const post = blog.find((p) => p.slug === `blog/${slug}`);
 
     if (!post) {
         notFound();
@@ -126,57 +129,23 @@ export default function BlogPostPage({ params }: { params: Params }) {
                     </motion.div>
 
                     {/* Share buttons with staggered animation */}
-                    <motion.div
-                        className="mt-6 flex items-center gap-4"
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.5 }}
-                    >
-                        <span className="text-sm text-muted-foreground">Share:</span>
-                        <div className="flex gap-2">
-                            {[
-                                { icon: Twitter, label: "Twitter" },
-                                { icon: Linkedin, label: "LinkedIn" },
-                                { icon: LinkIcon, label: "Copy link" },
-                            ].map((social, index) => (
-                                <motion.div
-                                    key={social.label}
-                                    initial={{ opacity: 0, scale: 0.5 }}
-                                    animate={{ opacity: 1, scale: 1 }}
-                                    transition={{
-                                        delay: 0.6 + index * 0.1,
-                                        type: "spring",
-                                        stiffness: 200,
-                                    }}
-                                >
-                                    <motion.div
-                                        whileHover={{ scale: 1.1, rotate: 5 }}
-                                        whileTap={{ scale: 0.95 }}
-                                    >
-                                        <Button
-                                            variant="outline"
-                                            size="icon"
-                                            className="h-8 w-8 transition-colors hover:border-primary hover:text-primary"
-                                        >
-                                            <social.icon className="h-4 w-4" />
-                                        </Button>
-                                    </motion.div>
-                                </motion.div>
-                            ))}
-                        </div>
-                    </motion.div>
+                    <ShareButtons
+                        title={post.title}
+                        url={typeof window !== "undefined" ? window.location.href : ""}
+                    />
                 </header>
 
                 <Separator className="my-8" />
 
                 {/* MDX Content */}
                 <motion.div
-                    className="prose prose-invert prose-lg max-w-none"
+                    className="mt-8"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ delay: 0.7 }}
-                    dangerouslySetInnerHTML={{ __html: post.content }}
-                />
+                >
+                    <MDXContent code={post.content} />
+                </motion.div>
 
                 <Separator className="my-12" />
 

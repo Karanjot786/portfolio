@@ -44,6 +44,36 @@ const blog = defineCollection({
         .transform(computedFields),
 });
 
+const projects = defineCollection({
+    name: "Project",
+    pattern: "projects/**/*.mdx",
+    schema: s
+        .object({
+            slug: s.path(),
+            title: s.string().max(99),
+            description: s.string().max(500),
+            content: s.mdx(),
+            publishedAt: s.isodate(),
+            updatedAt: s.isodate().optional(),
+            featured: s.boolean().default(false),
+            status: s.enum(["active", "completed", "archived"]).default("completed"),
+            categories: s.array(s.string()).default([]),
+            techStack: s.array(s.string()).default([]),
+            github: s.string().optional(),
+            liveUrl: s.string().optional(),
+            coverImage: s.string().optional(),
+            thumbnail: s.string().optional(),
+            startDate: s.string().optional(),
+            endDate: s.string().optional(),
+            metrics: s.object({
+                users: s.string().optional(),
+                performance: s.string().optional(),
+                coverage: s.string().optional(),
+            }).optional(),
+        })
+        .transform(computedFields),
+});
+
 export default defineConfig({
     root: "content",
     output: {
@@ -53,7 +83,7 @@ export default defineConfig({
         name: "[name]-[hash:6].[ext]",
         clean: true,
     },
-    collections: { blog },
+    collections: { blog, projects },
     mdx: {
         rehypePlugins: [
             rehypeSlug,

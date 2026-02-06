@@ -17,21 +17,32 @@ import {
     CommandList,
     CommandShortcut,
 } from "@/components/ui/command";
+import { navigationConfig } from "@/config/navigation.config";
 
-const navLinks = [
-    { href: "/", label: "Home", icon: Home },
-    { href: "/blog", label: "Blog", icon: FileText },
-    { href: "/projects", label: "Projects", icon: FolderKanban },
-    { href: "/components", label: "Components", icon: Box },
-];
 
-const commandItems = [
-    { href: "/", label: "Home", icon: Home, shortcut: "H" },
-    { href: "/blog", label: "Blog", icon: FileText, shortcut: "B" },
-    { href: "/projects", label: "Projects", icon: FolderKanban, shortcut: "P" },
-    { href: "/components", label: "Components", icon: Box, shortcut: "C" },
-    { href: "/#contact", label: "Contact", icon: Mail, shortcut: "G" },
-];
+// Map icon names to actual icons for command items
+const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
+    Home,
+    FileText,
+    FolderKanban,
+    Box,
+    Mail,
+};
+
+// Use navigation config for nav links
+const navLinks = navigationConfig.mainNav.filter(item => item.href !== "/#contact").map(item => ({
+    href: item.href,
+    label: item.label,
+    icon: item.icon || Home,
+}));
+
+// Command items with shortcuts
+const commandItems = navigationConfig.mainNav.map((item, index) => ({
+    href: item.href,
+    label: item.label,
+    icon: item.icon || Home,
+    shortcut: item.label.charAt(0).toUpperCase(),
+}));
 
 export function Header() {
     const pathname = usePathname();
@@ -314,6 +325,12 @@ function MagneticLogo() {
     const springX = useSpring(x, { stiffness: 150, damping: 15 });
     const springY = useSpring(y, { stiffness: 150, damping: 15 });
 
+    // Easter egg: 5 clicks secret
+    const [clickCount, setClickCount] = useState(0);
+    const [showSecret, setShowSecret] = useState(false);
+    const [isBouncing, setIsBouncing] = useState(false);
+    const clickTimeoutRef = useRef<NodeJS.Timeout | undefined>(undefined);
+
     const handleMouseMove = (e: React.MouseEvent) => {
         if (!ref.current) return;
         const rect = ref.current.getBoundingClientRect();
@@ -328,40 +345,93 @@ function MagneticLogo() {
         y.set(0);
     };
 
+    const handleClick = (e: React.MouseEvent) => {
+        if (clickTimeoutRef.current) clearTimeout(clickTimeoutRef.current);
+
+        const newCount = clickCount + 1;
+        setClickCount(newCount);
+
+        clickTimeoutRef.current = setTimeout(() => setClickCount(0), 2000);
+
+        if (newCount >= 5) {
+            e.preventDefault();
+            setIsBouncing(true);
+            setShowSecret(true);
+            setClickCount(0);
+            setTimeout(() => {
+                setIsBouncing(false);
+                setShowSecret(false);
+            }, 3000);
+        }
+    };
+
     return (
-        <Link
-            ref={ref}
-            href="/"
-            className="group relative"
-            onMouseMove={handleMouseMove}
-            onMouseLeave={handleMouseLeave}
-        >
-            <motion.span
-                className="text-xl font-bold tracking-tight inline-block"
-                style={{ x: springX, y: springY }}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+        <div className="relative">
+            <Link
+                ref={ref}
+                href="/"
+                className="group relative block"
+                onMouseMove={handleMouseMove}
+                onMouseLeave={handleMouseLeave}
+                onClick={handleClick}
             >
                 <motion.span
-                    className="gradient-text inline-block"
-                    whileHover={{ rotate: [0, -5, 5, 0] }}
-                    transition={{ duration: 0.3 }}
+                    className="text-xl font-bold tracking-tight inline-block"
+                    style={{ x: springX, y: springY }}
+                    animate={isBouncing ? { scale: [1, 1.3, 0.9, 1.1, 1], rotate: [0, -10, 10, -5, 0] } : {}}
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
                 >
-                    K
+                    <motion.span
+                        className="gradient-text inline-block"
+                        whileHover={{ rotate: [0, -5, 5, 0] }}
+                        transition={{ duration: 0.3 }}
+                    >
+                        K
+                    </motion.span>
+                    <span className="text-foreground">aranjot</span>
                 </motion.span>
-                <span className="text-foreground">aranjot</span>
-            </motion.span>
 
-            {/* Glow effect behind logo on hover */}
-            <motion.div
-                className="absolute -inset-2 -z-10 rounded-lg opacity-0 blur-md"
-                style={{ background: "radial-gradient(circle, rgba(0,255,255,0.3) 0%, transparent 70%)" }}
-                whileHover={{ opacity: 1 }}
-                transition={{ duration: 0.3 }}
-            />
-        </Link>
+                {/* Glow effect behind logo on hover */}
+                <motion.div
+                    className="absolute -inset-2 -z-10 rounded-lg opacity-0 blur-md"
+                    style={{ background: "radial-gradient(circle, rgba(0,255,255,0.3) 0%, transparent 70%)" }}
+                    whileHover={{ opacity: 1 }}
+                    transition={{ duration: 0.3 }}
+                />
+            </Link>
+
+            {/* Click counter */}
+            <AnimatePresence>
+                {clickCount > 0 && clickCount < 5 && (
+                    <motion.div
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        exit={{ scale: 0 }}
+                        className="absolute -top-1 -right-3 flex items-center justify-center w-4 h-4 rounded-full bg-primary text-primary-foreground text-[10px] font-bold"
+                    >
+                        {clickCount}
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* Secret message */}
+            <AnimatePresence>
+                {showSecret && (
+                    <motion.div
+                        initial={{ opacity: 0, y: 10, scale: 0.9 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -10, scale: 0.9 }}
+                        className="absolute top-full left-0 mt-3 px-3 py-2 rounded-lg bg-card border border-border shadow-xl whitespace-nowrap z-50"
+                    >
+                        <span className="text-sm">🎯 Persistent! I like that 😄</span>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </div>
     );
 }
+
 
 interface NavLinkProps {
     href: string;

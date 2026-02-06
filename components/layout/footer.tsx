@@ -5,20 +5,19 @@ import { Github, Twitter, Linkedin, Mail, ArrowUpRight, Heart } from "lucide-rea
 import { motion } from "framer-motion";
 import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/shared/scroll-reveal";
 import { MagneticButton } from "@/components/shared/magnetic-button";
+import { siteConfig } from "@/config/site.config";
+import { navigationConfig } from "@/config/navigation.config";
 
+// Social links from site config with icons
 const socialLinks = [
-    { href: "https://github.com", icon: Github, label: "GitHub" },
-    { href: "https://twitter.com", icon: Twitter, label: "Twitter" },
-    { href: "https://linkedin.com", icon: Linkedin, label: "LinkedIn" },
-    { href: "mailto:hello@example.com", icon: Mail, label: "Email" },
+    { href: siteConfig.social.github, icon: Github, label: "GitHub" },
+    { href: siteConfig.social.twitter, icon: Twitter, label: "Twitter" },
+    { href: siteConfig.social.linkedin, icon: Linkedin, label: "LinkedIn" },
+    { href: `mailto:${siteConfig.social.email}`, icon: Mail, label: "Email" },
 ];
 
-const footerLinks = [
-    { href: "/blog", label: "Blog" },
-    { href: "/projects", label: "Projects" },
-    { href: "/components", label: "Components" },
-    { href: "/#contact", label: "Contact" },
-];
+// Footer links from navigation config
+const footerLinks = navigationConfig.footerNav.sections[0]?.links || [];
 
 export function Footer() {
     return (
@@ -47,8 +46,7 @@ export function Footer() {
                                 </span>
                             </Link>
                             <p className="mt-4 max-w-sm text-muted-foreground leading-relaxed">
-                                Full Stack Developer & Open-Source Contributor. Building beautiful,
-                                accessible, and performant web experiences.
+                                {siteConfig.author.bio.short}
                             </p>
 
                             <div className="mt-8 flex gap-3">
@@ -157,6 +155,7 @@ export function Footer() {
                         {"KARANJOT".split("").map((letter, index) => (
                             <motion.span
                                 key={index}
+                                data-no-magnify
                                 className="text-[12vw] md:text-[15vw] font-black leading-none tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-foreground/20 via-foreground/10 to-transparent hover:from-primary/40 hover:via-accent/30 hover:to-transparent transition-all duration-500 cursor-pointer"
                                 variants={{
                                     hidden: {
