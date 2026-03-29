@@ -7,6 +7,7 @@ import { PageTransition } from "@/components/layout/page-transition";
 import { SmoothScrollProvider } from "@/components/providers/smooth-scroll";
 import { GlobalEffects } from "@/components/providers/global-effects";
 import { BackToTop } from "@/components/shared/back-to-top";
+import { Analytics } from "@vercel/analytics/next";
 // import { ConsentManager } from "@/components/consent-manager";
 import { siteConfig } from "@/config/site.config";
 import { seoConfig } from "@/config/seo.config";
@@ -86,6 +87,7 @@ export default function RootLayout({
             <Footer />
           </div>
           {/* <ConsentManager /> */}
+          <Analytics />
         </SmoothScrollProvider>
       </body>
     </html>

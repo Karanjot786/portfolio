@@ -33,7 +33,7 @@ export const featuresConfig = {
     consoleGreeting: true,
 
     // Analytics
-    vercelAnalytics: false,
+    vercelAnalytics: true,
 } as const;
 
 export type FeatureKey = keyof typeof featuresConfig;
