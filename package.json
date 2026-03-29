@@ -12,6 +12,7 @@
   "bugs": {
     "url": "https://github.com/YOUR_USERNAME/portfolio/issues"
   },
+  "packageManager": "pnpm@9.15.9",
   "keywords": [
     "portfolio",
     "nextjs",
