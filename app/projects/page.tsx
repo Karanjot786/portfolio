@@ -1,18 +1,19 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
+import Image from "next/image";
 import { Github, ExternalLink, ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/shared/scroll-reveal";
 import { GradientText } from "@/components/shared/gradient-blur";
 import { getTechIcons } from "@/lib/tech-icons";
+import { TechPill } from "@/components/shared/tech-pill";
+import { ProjectCard } from "@/components/projects/project-card";
+import { ProjectNumber } from "@/components/projects/project-number";
+import { ProjectFallbackVisual } from "@/components/projects/project-fallback-visual";
 import { projects } from ".velite";
-
-// Define project type from Velite
-type Project = (typeof projects)[number];
 
 // Get unique categories from projects data
 const categories = ["All", ...new Set(projects.flatMap((p) => p.categories))];
@@ -26,8 +27,7 @@ export default function ProjectsPage() {
             : projects.filter((p) => p.categories.includes(selectedCategory));
     }, [selectedCategory]);
 
-    const featuredProjects = projects.filter((p) => p.featured);
-    const featuredProject = featuredProjects[0];
+    const featuredProject = projects.find((p) => p.featured);
 
     return (
         <div className="min-h-screen pt-24 pb-12">
@@ -39,33 +39,31 @@ export default function ProjectsPage() {
                             Projects
                         </span>
                         <h1 className="mt-2 text-headline">
-                            Things I've{" "}
+                            Things I&apos;ve{" "}
                             <GradientText>built</GradientText>
                         </h1>
                         <p className="mt-4 text-body-lg text-muted-foreground">
-                            A collection of projects ranging from open-source tools to
-                            full-stack applications. Each one taught me something new.
+                            Open-source tools, full-stack apps, and side projects.
+                            Each one taught me something.
                         </p>
                     </div>
                 </ScrollReveal>
 
                 {/* Category Filter */}
                 <ScrollReveal delay={0.1} className="mt-12">
-                    <div className="flex flex-wrap gap-3">
+                    <div className="flex flex-wrap gap-2">
                         {categories.map((category) => (
-                            <Button
+                            <button
                                 key={category}
-                                variant={selectedCategory === category ? "default" : "outline"}
-                                size="sm"
                                 onClick={() => setSelectedCategory(category)}
-                                className={
+                                className={`rounded-full px-4 py-1.5 text-sm font-medium transition-all duration-200 ${
                                     selectedCategory === category
                                         ? "bg-primary text-primary-foreground"
-                                        : "border-border hover:border-primary hover:text-primary"
-                                }
+                                        : "border border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                                }`}
                             >
                                 {category}
-                            </Button>
+                            </button>
                         ))}
                     </div>
                 </ScrollReveal>
@@ -78,24 +76,29 @@ export default function ProjectsPage() {
                 )}
 
                 {/* Projects Grid */}
-                <StaggerContainer
-                    className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
-                    staggerDelay={0.1}
-                >
-                    {filteredProjects
-                        .filter((p) => {
-                            // Only exclude the first featured project when showing "All" (it's displayed separately)
-                            if (selectedCategory === "All" && featuredProject) {
-                                return p.slugAsParams !== featuredProject.slugAsParams;
-                            }
-                            return true;
-                        })
-                        .map((project) => (
-                            <StaggerItem key={project.slugAsParams}>
-                                <ProjectCard project={project} />
-                            </StaggerItem>
-                        ))}
-                </StaggerContainer>
+                <div className="mt-12">
+                    <AnimatePresence mode="wait">
+                        <motion.div
+                            key={selectedCategory}
+                            initial={{ opacity: 0, y: 12 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -12 }}
+                            transition={{ duration: 0.25 }}
+                            className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+                        >
+                            {filteredProjects
+                                .filter((p) => {
+                                    if (selectedCategory === "All" && featuredProject) {
+                                        return p.slugAsParams !== featuredProject.slugAsParams;
+                                    }
+                                    return true;
+                                })
+                                .map((project, i) => (
+                                    <ProjectCard key={project.slugAsParams} project={project} index={i} />
+                                ))}
+                        </motion.div>
+                    </AnimatePresence>
+                </div>
 
                 {/* No results */}
                 {filteredProjects.length === 0 && (
@@ -110,250 +113,108 @@ export default function ProjectsPage() {
     );
 }
 
+type Project = (typeof projects)[number];
+
 function FeaturedProjectCard({ project }: { project: Project }) {
     const techStack = getTechIcons(project.techStack);
 
     return (
-        <Link href={`/projects/${project.slugAsParams}`}>
-            <motion.div
-                whileHover={{ y: -5 }}
-                transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                className="group relative overflow-hidden rounded-2xl border border-border bg-card"
-            >
-                <div className="grid lg:grid-cols-2">
-                    {/* Image */}
-                    <div className="relative aspect-video overflow-hidden bg-muted lg:aspect-auto lg:h-full lg:min-h-[400px]">
-                        <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-transparent to-accent/20" />
-                        <div className="absolute inset-0 flex items-center justify-center">
-                            <div className="relative h-48 w-48">
-                                <div className="absolute inset-0 animate-pulse rounded-full bg-primary/20 blur-3xl" />
-                                <div className="absolute inset-4 flex items-center justify-center rounded-2xl border border-primary/30 bg-background/50 backdrop-blur-xl">
-                                    <span className="text-6xl">🎨</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Content */}
-                    <div className="flex flex-col justify-center p-8 lg:p-12">
-                        <Badge className="mb-4 w-fit border-primary/50 bg-primary/10 text-primary">
-                            Featured Project
-                        </Badge>
-                        <h2 className="text-title group-hover:text-primary transition-colors">
-                            {project.title}
-                        </h2>
-                        <p className="mt-4 text-muted-foreground">
-                            {project.description}
-                        </p>
-                        <div className="mt-6 flex flex-wrap gap-2">
-                            {techStack.map((tech) => {
-                                const Icon = tech.icon;
-                                return (
-                                    <Badge
-                                        key={tech.name}
-                                        variant="secondary"
-                                        className="flex items-center gap-1.5 bg-secondary/50"
-                                    >
-                                        <span style={{ color: tech.color }}>
-                                            <Icon className="h-3 w-3" />
-                                        </span>
-                                        {tech.name}
-                                    </Badge>
-                                );
-                            })}
-                        </div>
-                        <div className="mt-8 flex items-center gap-4">
-                            {project.github && (
-                                <Button variant="outline" size="sm" asChild>
-                                    <a
-                                        href={project.github}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        onClick={(e) => e.stopPropagation()}
-                                    >
-                                        <Github className="mr-2 h-4 w-4" />
-                                        Source Code
-                                    </a>
-                                </Button>
-                            )}
-                            {project.liveUrl && (
-                                <Button variant="outline" size="sm" asChild>
-                                    <a
-                                        href={project.liveUrl}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        onClick={(e) => e.stopPropagation()}
-                                    >
-                                        <ExternalLink className="mr-2 h-4 w-4" />
-                                        Live Demo
-                                    </a>
-                                </Button>
-                            )}
-                        </div>
-                    </div>
-                </div>
-            </motion.div>
-        </Link>
-    );
-}
-
-function ProjectCard({ project }: { project: Project }) {
-    const techStack = getTechIcons(project.techStack);
-
-    // Get emoji based on category
-    const getCategoryEmoji = (categories: string[]) => {
-        if (categories.includes("E-Commerce")) return "🛒";
-        if (categories.includes("AI/ML")) return "🤖";
-        if (categories.includes("Productivity")) return "✅";
-        if (categories.includes("Tools")) return "🔧";
-        if (categories.includes("Web")) return "🌐";
-        return "🚀";
-    };
-
-    return (
-        <motion.div
-            whileHover={{ y: -5 }}
-            transition={{ type: "spring", stiffness: 300, damping: 20 }}
-            className="group relative h-full overflow-hidden rounded-xl border border-border bg-card transition-all hover:border-primary/50"
-        >
-            {/* Subtle glow on hover */}
-            <motion.div
-                className="pointer-events-none absolute inset-0 -z-10 opacity-0 blur-xl transition-opacity duration-500 group-hover:opacity-20"
-                style={{
-                    background: "radial-gradient(circle at 50% 0%, #00ffff, transparent 60%)",
-                }}
+        <div className="group relative overflow-hidden rounded-2xl border border-border bg-card transition-colors duration-300 hover:border-primary/30">
+            {/* Invisible overlay link covers the entire card */}
+            <Link
+                href={`/projects/${project.slugAsParams}`}
+                className="absolute inset-0 z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                aria-label={`View details for ${project.title}`}
             />
-
-            {/* Image with zoom effect */}
-            <div className="relative aspect-video overflow-hidden bg-muted">
-                <motion.div
-                    className="absolute inset-0"
-                    whileHover={{ scale: 1.08 }}
-                    transition={{ duration: 0.3 }}
-                >
-                    <div className="absolute inset-0 bg-gradient-to-br from-accent/20 via-transparent to-primary/20" />
-                    <motion.div
-                        className="absolute inset-0 flex items-center justify-center text-4xl"
-                        whileHover={{ scale: 1.1, rotate: 5 }}
-                        transition={{ duration: 0.3 }}
-                    >
-                        {getCategoryEmoji(project.categories)}
-                    </motion.div>
-                </motion.div>
-            </div>
-
-            {/* Content */}
-            <div className="p-6">
-                {/* Category Badge */}
-                <div className="flex flex-wrap gap-2 mb-3">
-                    {project.categories.slice(0, 2).map((category) => (
-                        <Badge key={category} variant="secondary" className="bg-secondary/50 text-xs">
-                            {category}
-                        </Badge>
-                    ))}
-                    {project.status === "active" && (
-                        <Badge className="bg-green-500/10 text-green-500 border-green-500/50 text-xs">
-                            Active
-                        </Badge>
+            <div className="grid lg:grid-cols-2">
+                {/* Cover visual */}
+                <div className="relative aspect-video overflow-hidden lg:aspect-auto lg:min-h-[400px]">
+                    {project.coverImage ? (
+                        <Image
+                            src={project.coverImage}
+                            alt={project.title}
+                            fill
+                            className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                        />
+                    ) : (
+                        <ProjectFallbackVisual index={0} />
                     )}
+
+                    {/* Large decorative number */}
+                    <div className="absolute bottom-4 left-6 z-10">
+                        <ProjectNumber number={1} className="!text-[6rem] !text-white/[0.08]" />
+                    </div>
                 </div>
 
-                {/* Title as Link */}
-                <Link href={`/projects/${project.slugAsParams}`}>
-                    <h3 className="text-lg font-semibold transition-colors hover:text-primary cursor-pointer">
+                {/* Content */}
+                <div className="flex flex-col justify-center p-8 lg:p-12">
+                    <div className="flex items-center gap-3">
+                        <Badge
+                            variant="outline"
+                            className="border-primary/40 text-primary text-xs"
+                        >
+                            Featured
+                        </Badge>
+                        {project.status === "active" && (
+                            <Badge className="border-emerald-500/40 bg-emerald-500/10 text-emerald-400 text-xs">
+                                <span className="mr-1.5 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+                                Active
+                            </Badge>
+                        )}
+                    </div>
+
+                    <h2 className="mt-4 font-display text-3xl font-bold tracking-tight transition-colors duration-200 group-hover:text-primary">
                         {project.title}
-                    </h3>
-                </Link>
+                    </h2>
 
-                <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">
-                    {project.description}
-                </p>
+                    <p className="mt-4 leading-relaxed text-muted-foreground">
+                        {project.description}
+                    </p>
 
-                {/* Tech Stack with Icons */}
-                <div className="mt-4 flex flex-wrap gap-2">
-                    {techStack.slice(0, 3).map((tech, index) => {
-                        const Icon = tech.icon;
-                        return (
-                            <motion.div
+                    {/* Tech stack */}
+                    <div className="relative z-20 mt-6 flex flex-wrap items-center gap-2">
+                        {techStack.map((tech) => (
+                            <TechPill
                                 key={tech.name}
-                                initial={{ opacity: 0, scale: 0.5 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                transition={{
-                                    delay: 0.05 * index,
-                                    type: "spring",
-                                    stiffness: 200,
-                                }}
+                                name={tech.name}
+                                color={tech.color}
+                                icon={tech.icon}
+                            />
+                        ))}
+                    </div>
+
+                    {/* External links — raised above overlay (z-20) */}
+                    <div className="relative z-20 mt-8 flex items-center gap-4">
+                        {project.github && (
+                            <a
+                                href={project.github}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium transition-colors hover:border-primary/40 hover:text-primary"
                             >
-                                <Badge
-                                    variant="secondary"
-                                    className="group/badge flex items-center gap-1.5 bg-secondary/50 text-xs transition-all hover:scale-105 hover:bg-secondary cursor-default"
-                                >
-                                    <motion.span
-                                        style={{ color: tech.color }}
-                                        whileHover={{ rotate: 360, scale: 1.2 }}
-                                        transition={{ duration: 0.4 }}
-                                    >
-                                        <Icon className="h-3 w-3" />
-                                    </motion.span>
-                                    {tech.name}
-                                </Badge>
-                            </motion.div>
-                        );
-                    })}
-                    {techStack.length > 3 && (
-                        <Badge variant="secondary" className="bg-secondary/50 text-xs">
-                            +{techStack.length - 3}
-                        </Badge>
-                    )}
-                </div>
+                                <Github className="h-4 w-4" />
+                                Source Code
+                            </a>
+                        )}
+                        {project.liveUrl && (
+                            <a
+                                href={project.liveUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium transition-colors hover:border-primary/40 hover:text-primary"
+                            >
+                                <ExternalLink className="h-4 w-4" />
+                                Live Demo
+                            </a>
+                        )}
 
-                {/* Actions */}
-                <div className="mt-6 flex items-center gap-2">
-                    {/* GitHub Button */}
-                    {project.github && (
-                        <motion.a
-                            href={project.github}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            whileHover={{ scale: 1.08, y: -2 }}
-                            whileTap={{ scale: 0.95 }}
-                            className="group/btn flex items-center gap-1.5 rounded-lg border border-border bg-secondary/30 px-3 py-1.5 text-xs font-medium transition-all hover:border-primary hover:bg-primary/10"
-                            onClick={(e) => e.stopPropagation()}
-                        >
-                            <Github className="h-3.5 w-3.5" />
-                            Code
-                        </motion.a>
-                    )}
-
-                    {/* Live Demo Button */}
-                    {project.liveUrl && (
-                        <motion.a
-                            href={project.liveUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            whileHover={{ scale: 1.08, y: -2 }}
-                            whileTap={{ scale: 0.95 }}
-                            className="group/btn flex items-center gap-1.5 rounded-lg border border-border bg-secondary/30 px-3 py-1.5 text-xs font-medium transition-all hover:border-accent hover:bg-accent/10"
-                            onClick={(e) => e.stopPropagation()}
-                        >
-                            <ExternalLink className="h-3.5 w-3.5" />
-                            Demo
-                        </motion.a>
-                    )}
-
-                    {/* View Details Link */}
-                    <Link href={`/projects/${project.slugAsParams}`} className="ml-auto">
-                        <motion.button
-                            whileHover={{ scale: 1.08, x: 2 }}
-                            whileTap={{ scale: 0.95 }}
-                            className="group/details flex items-center gap-1 text-xs font-medium text-primary transition-colors hover:text-primary/80"
-                        >
-                            Details
-                            <ArrowRight className="h-3 w-3" />
-                        </motion.button>
-                    </Link>
+                        <span className="ml-auto inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground/0 transition-all duration-300 group-hover:text-primary">
+                            View Details
+                            <ArrowRight className="h-4 w-4" />
+                        </span>
+                    </div>
                 </div>
             </div>
-        </motion.div>
+        </div>
     );
 }

@@ -147,6 +147,29 @@
   }
 }
 
+/* Lenis integration for stable smooth scrolling */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Native fallback mode (touch devices / reduced motion) */
+html.lenis-native {
+  scroll-behavior: auto;
+}
+
 /* Custom scrollbar */
 @layer utilities {
   .scrollbar-thin {
@@ -195,8 +218,7 @@
 /* Gradient utilities */
 @layer utilities {
   .gradient-text {
-    @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, #00ffff 0%, #00ffff 100%);
+    @apply text-primary;
   }
 
   .gradient-border {
@@ -218,6 +240,44 @@
   }
 }
 
+/* @property animated gradient border */
+@property --border-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes border-spin {
+  to { --border-angle: 360deg; }
+}
+
+/* Animated gradient border — rotating arc via @property */
+@layer utilities {
+  .animated-gradient-border {
+    position: relative;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    @media (prefers-reduced-motion: no-preference) {
+      background-image:
+        linear-gradient(var(--background, #0a0a0b), var(--background, #0a0a0b)),
+        conic-gradient(
+          from var(--border-angle),
+          transparent 0%,
+          transparent 30%,
+          #00ffff 50%,
+          transparent 70%,
+          transparent 100%
+        );
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+      animation: border-spin 3s linear infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      border-color: rgba(0, 255, 255, 0.5);
+    }
+  }
+}
+
 /* Noise texture overlay */
 @layer utilities {
   .noise {
@@ -231,6 +291,17 @@
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
     opacity: 0.03;
     pointer-events: none;
+  }
+}
+
+/* Context dimming: surrounding text dims when an inline highlight is hovered */
+.highlight-context {
+  transition: color 0.3s ease;
+}
+
+@supports selector(:has(*)) {
+  .highlight-context:has(.inline-hl:hover) {
+    color: rgba(255, 255, 255, 0.15);
   }
 }
 
@@ -285,6 +356,66 @@
 
   100% {
     background-position: 0% 50%;
+  }
+}
+
+@keyframes collapsible-down {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+
+  to {
+    height: var(--radix-collapsible-content-height);
+    opacity: 1;
+  }
+}
+
+@keyframes collapsible-up {
+  from {
+    height: var(--radix-collapsible-content-height);
+    opacity: 1;
+  }
+
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes marquee-left {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marquee-right {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@layer utilities {
+  .animate-collapsible-down {
+    animation: collapsible-down 0.2s ease-out;
+  }
+
+  .animate-collapsible-up {
+    animation: collapsible-up 0.2s ease-out;
+  }
+
+  .animate-marquee-left {
+    animation: marquee-left 80s linear infinite;
+  }
+
+  .animate-marquee-right {
+    animation: marquee-right 80s linear infinite;
   }
 }
 

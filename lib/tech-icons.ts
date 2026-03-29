@@ -15,7 +15,6 @@ import {
     SiPandas,
     SiPlotly,
     SiJavascript,
-    SiAmazon,
     SiDocker,
     SiPrisma,
     SiRedis,
@@ -25,6 +24,7 @@ import {
     SiApachekafka,
     SiScrapy,
 } from "react-icons/si";
+import { FaAws } from "react-icons/fa";
 import { IconType } from "react-icons";
 
 export interface TechIcon {
@@ -64,7 +64,7 @@ export const techIcons: Record<string, TechIcon> = {
 
     // DevOps & Cloud
     "Docker": { icon: SiDocker, color: "#2496ED" },
-    "AWS": { icon: SiAmazon, color: "#FF9900" },
+    "AWS": { icon: FaAws, color: "#FF9900" },
     "DigitalOcean": { icon: SiDigitalocean, color: "#0080FF" },
     "Vercel": { icon: SiVercel, color: "#ffffff" },
     "Kafka": { icon: SiApachekafka, color: "#231F20" },

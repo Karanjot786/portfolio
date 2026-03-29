@@ -6,7 +6,7 @@ export const navigationConfig: NavigationConfig = {
         { label: "Home", href: "/", icon: Home },
         { label: "Blog", href: "/blog", icon: FileText },
         { label: "Projects", href: "/projects", icon: FolderOpen },
-        { label: "Components", href: "/components", icon: Layout },
+        // { label: "Components", href: "/components", icon: Layout },
         { label: "Contact", href: "/#contact", icon: Mail },
     ],
 
@@ -14,7 +14,7 @@ export const navigationConfig: NavigationConfig = {
         { label: "Home", href: "/" },
         { label: "Blog", href: "/blog" },
         { label: "Projects", href: "/projects" },
-        { label: "Components", href: "/components" },
+        // { label: "Components", href: "/components" },
         { label: "Contact", href: "/#contact" },
     ],
 
@@ -26,7 +26,7 @@ export const navigationConfig: NavigationConfig = {
                     { label: "Home", href: "/" },
                     { label: "Blog", href: "/blog" },
                     { label: "Projects", href: "/projects" },
-                    { label: "Components", href: "/components" },
+                    // { label: "Components", href: "/components" },
                 ],
             },
             {

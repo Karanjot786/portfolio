@@ -4,7 +4,7 @@ export const seoConfig: SEOConfig = {
     defaultTitle: "Karanjot Singh | Full Stack Developer & Open-Source Contributor",
     titleTemplate: "%s | Karanjot Singh",
     defaultDescription:
-        "Full Stack Developer and Open-Source Contributor. Building beautiful, accessible, and performant web experiences with React, Next.js, and TypeScript.",
+        "Full stack developer and open-source contributor. I build web apps with React, Next.js, and TypeScript.",
     keywords: [
         "Full Stack Developer",
         "Open Source",

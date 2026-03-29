@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import Link from "next/link";
 import { ArrowRight, ArrowDown, Github, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,8 @@ import { LetterReveal } from "@/components/shared/text-reveal";
 import { GradientBlobs, GradientText } from "@/components/shared/gradient-blur";
 import { siteConfig } from "@/config/site.config";
 import { getFeaturedSkills } from "@/config/data/skills";
+import { useEffect } from "react";
+import { InlineHighlight } from "@/components/shared/inline-highlight";
 
 // Animated Role Badge with micro-interactions
 interface RoleBadgeProps {
@@ -149,10 +151,34 @@ function TechBadge({ tech, index }: TechBadgeProps) {
 }
 
 export function Hero() {
+    // Mouse parallax for gradient orbs
+    const rawMouseX = useMotionValue(0);
+    const rawMouseY = useMotionValue(0);
+    const springX = useSpring(rawMouseX, { stiffness: 40, damping: 25 });
+    const springY = useSpring(rawMouseY, { stiffness: 40, damping: 25 });
+    const blobX = useTransform(springX, [0, 1], [-30, 30]);
+    const blobY = useTransform(springY, [0, 1], [-20, 20]);
+
+    // Cursor proximity glow for description text
+    const glowX = useTransform(springX, [0, 1], [-80, 80]);
+    const glowY = useTransform(springY, [0, 1], [-60, 60]);
+
+    useEffect(() => {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const onMove = (e: MouseEvent) => {
+            rawMouseX.set(e.clientX / window.innerWidth);
+            rawMouseY.set(e.clientY / window.innerHeight);
+        };
+        window.addEventListener("mousemove", onMove);
+        return () => window.removeEventListener("mousemove", onMove);
+    }, [rawMouseX, rawMouseY]);
+
     return (
         <section className="relative min-h-[100dvh] flex items-center overflow-hidden">
             {/* Gradient Background Effects */}
-            <GradientBlobs />
+            {/* <motion.div style={{ x: blobX, y: blobY }} className="pointer-events-none absolute inset-0 opacity-50">
+                <GradientBlobs />
+            </motion.div> */}
             <div className="noise absolute inset-0" />
 
             {/* Content */}
@@ -161,9 +187,21 @@ export function Hero() {
                     {/* Badge */}
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.5 }}
-                        className="mb-8"
+                        animate={{
+                            opacity: 1,
+                            y: 0,
+                            boxShadow: [
+                                "0 0 0px rgba(34,197,94,0)",
+                                "0 0 16px rgba(34,197,94,0.35)",
+                                "0 0 0px rgba(34,197,94,0)",
+                            ],
+                        }}
+                        transition={{
+                            opacity: { duration: 0.5 },
+                            y: { duration: 0.5 },
+                            boxShadow: { duration: 2.5, repeat: Infinity, ease: "easeInOut", delay: 1 },
+                        }}
+                        className="mb-8 inline-block rounded-full"
                     >
                         <span className="inline-flex items-center gap-2 rounded-full border border-border bg-secondary/50 px-4 py-1.5 text-sm backdrop-blur-sm">
                             <span className="relative flex h-2 w-2">
@@ -183,16 +221,23 @@ export function Hero() {
                         </span>
                     </h1>
 
-                    {/* Role */}
-                    <motion.p
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6, delay: 0.8 }}
-                        className="mt-6 text-body-lg max-w-2xl text-muted-foreground"
-                    >
+                    {/* Role with cursor proximity glow */}
+                    <div className="relative">
+                        <div className="pointer-events-none absolute -inset-6 -z-10 overflow-hidden rounded-2xl">
+                            <motion.div
+                                className="absolute left-1/2 top-1/2 h-[400px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/[0.03] blur-[80px]"
+                                style={{ x: glowX, y: glowY }}
+                            />
+                        </div>
+                        <motion.p
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.6, delay: 0.8 }}
+                            className="mt-6 text-body-lg max-w-2xl text-muted-foreground highlight-context"
+                        >
                         <RoleBadge
-                            icon="💻"
-                            text="Full Stack Developer"
+                            icon="🚀"
+                            text="Founder"
                             delay={1.0}
                             colors={{ from: "#00ffff", to: "#00ffff" }}
                         />
@@ -203,9 +248,13 @@ export function Hero() {
                             delay={1.2}
                             colors={{ from: "#00ffff", to: "#00ffff" }}
                         />
-                        . I craft beautiful, accessible, and performant web experiences
-                        with modern technologies.
-                    </motion.p>
+                        . I started{" "}
+                        <InlineHighlight delay={1.4}>GenZCareer</InlineHighlight>{" "}
+                        to fix Gen Z hiring. I ship{" "}
+                        <InlineHighlight delay={1.6}>open source tools</InlineHighlight>{" "}
+                        researchers rely on.
+                        </motion.p>
+                    </div>
 
                     {/* Tech badges */}
                     <motion.div

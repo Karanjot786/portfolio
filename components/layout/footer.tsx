@@ -23,10 +23,10 @@ export function Footer() {
     return (
         <footer className="border-t border-border/50 bg-card/50 relative overflow-hidden">
             {/* Background Glow */}
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full max-w-7xl pointer-events-none">
+            {/* <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full max-w-7xl pointer-events-none">
                 <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
                 <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-accent/5 rounded-full blur-3xl" />
-            </div>
+            </div> */}
 
             <div className="relative mx-auto max-w-7xl px-6 py-16">
                 <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-4">

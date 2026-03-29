@@ -26,11 +26,9 @@ const blog = defineCollection({
             ogImage: s.string().optional(),
             author: s.object({
                 name: s.string(),
-                avatar: s.string(),
                 bio: s.string(),
             }).default({
                 name: "Your Name",
-                avatar: "/images/avatar.jpg",
                 bio: "Full Stack Developer",
             }),
             readTime: s.string().optional(),

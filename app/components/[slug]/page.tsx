@@ -4,13 +4,14 @@ import { useState, use } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowLeft, Github, Copy, Check, ArrowRight } from "lucide-react";
+import { ArrowLeft, Github, Copy, Check, ArrowRight, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { MagneticButton } from "@/components/shared/magnetic-button";
 import { componentsData, getComponentBySlug } from "@/config/data/components";
+import { trackEvent } from "@/lib/events";
 
 type Params = Promise<{ slug: string }>;
 
@@ -31,6 +32,10 @@ export default function ComponentPage({ params }: { params: Params }) {
 
   const copyCode = async () => {
     await navigator.clipboard.writeText(component.code);
+    trackEvent({
+      name: "copy_component_code",
+      properties: { component: component.slug },
+    });
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -162,6 +167,27 @@ export default function ComponentPage({ params }: { params: Params }) {
                 </Button>
               </motion.div>
             )}
+            <motion.div
+              whileHover={{ scale: 1.05, y: -2 }}
+              whileTap={{ scale: 0.98 }}
+            >
+              <Button
+                variant="outline"
+                onClick={() => {
+                  trackEvent({
+                    name: "open_in_v0",
+                    properties: { component: component.slug },
+                  });
+                  const prompt = encodeURIComponent(
+                    `Build a React component called \"${component.name}\" with this behavior: ${component.description}.`
+                  );
+                  window.open(`https://v0.dev/chat?text=${prompt}`, "_blank", "noopener,noreferrer");
+                }}
+              >
+                <Sparkles className="mr-2 h-4 w-4" />
+                Open in v0
+              </Button>
+            </motion.div>
           </motion.div>
         </header>
 

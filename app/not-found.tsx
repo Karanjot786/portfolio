@@ -112,11 +112,10 @@ export default function NotFound() {
                     transition={{ delay: 0.2 }}
                 >
                     <h2 className="text-2xl md:text-3xl font-semibold text-foreground mb-4">
-                        Oops! Page not found
+                        Page not found
                     </h2>
                     <p className="text-muted-foreground max-w-md mx-auto mb-8">
-                        The page you&apos;re looking for seems to have wandered off into the digital void.
-                        Let&apos;s get you back on track!
+                        This page doesn&apos;t exist. It might have been moved or deleted.
                     </p>
                 </motion.div>
 

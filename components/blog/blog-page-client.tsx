@@ -1,22 +1,27 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Search, Calendar, Clock, ArrowUpRight, X } from "lucide-react";
+import Image from "next/image";
+import { Search, ArrowRight, Calendar, Clock, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/shared/scroll-reveal";
 import { GradientText } from "@/components/shared/gradient-blur";
+import { trackEvent } from "@/lib/events";
+import { BlogCard } from "@/components/blog/blog-card";
+import { BlogFallbackVisual } from "@/components/blog/blog-fallback-visual";
 
 interface BlogPost {
     slug: string;
+    slugAsParams: string;
     title: string;
     excerpt: string;
     date: string;
     readTime: string;
     tags: string[];
     featured?: boolean;
+    coverImage?: string;
 }
 
 interface BlogPageClientProps {
@@ -27,6 +32,22 @@ interface BlogPageClientProps {
 export function BlogPageClient({ posts, tags }: BlogPageClientProps) {
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedTags, setSelectedTags] = useState<string[]>([]);
+
+    useEffect(() => {
+        const normalized = searchQuery.trim();
+        if (normalized.length < 2) {
+            return;
+        }
+
+        const timeout = window.setTimeout(() => {
+            trackEvent({
+                name: "blog_search",
+                properties: { queryLength: normalized.length },
+            });
+        }, 400);
+
+        return () => window.clearTimeout(timeout);
+    }, [searchQuery]);
 
     const filteredPosts = posts.filter((post) => {
         const matchesSearch =
@@ -106,57 +127,91 @@ export function BlogPageClient({ posts, tags }: BlogPageClientProps) {
                 {/* Featured Post */}
                 {featuredPost && searchQuery === "" && selectedTags.length === 0 && (
                     <ScrollReveal delay={0.2} className="mt-12">
-                        <Link href={`/${featuredPost.slug}`}>
-                            <motion.article
-                                whileHover={{ y: -5 }}
-                                transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                                className="group relative overflow-hidden rounded-2xl border border-border bg-card"
-                            >
-                                <div className="grid lg:grid-cols-2">
-                                    {/* Image */}
-                                    <div className="relative aspect-video overflow-hidden bg-muted lg:aspect-auto lg:h-full">
-                                        <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-transparent to-accent/20" />
-                                        <div className="absolute inset-0 flex items-center justify-center text-8xl">
-                                            📝
-                                        </div>
-                                    </div>
+                        <div className="group relative overflow-hidden rounded-2xl border border-border bg-card transition-colors duration-300 hover:border-primary/30">
+                            {/* Overlay Link */}
+                            <Link
+                                href={`/blog/${featuredPost.slugAsParams}`}
+                                className="absolute inset-0 z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                                aria-label={`Read ${featuredPost.title}`}
+                            />
 
-                                    {/* Content */}
-                                    <div className="flex flex-col justify-center p-8 lg:p-12">
-                                        <Badge className="mb-4 w-fit border-primary/50 bg-primary/10 text-primary">
-                                            Featured Article
-                                        </Badge>
-                                        <h2 className="text-title group-hover:text-primary transition-colors">
-                                            {featuredPost.title}
-                                        </h2>
-                                        <p className="mt-4 text-muted-foreground">
-                                            {featuredPost.excerpt}
-                                        </p>
-                                        <div className="mt-6 flex items-center gap-4 text-sm text-muted-foreground">
-                                            <span className="flex items-center gap-1">
-                                                <Calendar className="h-4 w-4" />
-                                                {featuredPost.date}
-                                            </span>
-                                            <span className="flex items-center gap-1">
-                                                <Clock className="h-4 w-4" />
-                                                {featuredPost.readTime}
-                                            </span>
-                                        </div>
-                                        <div className="mt-4 flex flex-wrap gap-2">
-                                            {featuredPost.tags.map((tag) => (
-                                                <Badge
-                                                    key={tag}
-                                                    variant="secondary"
-                                                    className="bg-secondary/50"
-                                                >
-                                                    {tag}
-                                                </Badge>
-                                            ))}
-                                        </div>
+                            <div className="grid lg:grid-cols-2">
+                                {/* Cover visual */}
+                                <div className="relative aspect-video overflow-hidden lg:aspect-auto lg:min-h-[380px]">
+                                    {featuredPost.coverImage ? (
+                                        <Image
+                                            src={featuredPost.coverImage}
+                                            alt={featuredPost.title}
+                                            fill
+                                            className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                                        />
+                                    ) : (
+                                        <BlogFallbackVisual index={0} />
+                                    )}
+
+                                    {/* Decorative number */}
+                                    <div className="absolute bottom-4 left-6 z-[5] lg:bottom-8 lg:left-8">
+                                        <span
+                                            className="pointer-events-none select-none font-display text-[6rem] font-bold leading-none tracking-tighter text-white/[0.08] lg:text-[8rem]"
+                                            aria-hidden="true"
+                                        >
+                                            01
+                                        </span>
                                     </div>
                                 </div>
-                            </motion.article>
-                        </Link>
+
+                                {/* Content */}
+                                <div className="flex flex-col justify-center p-8 lg:p-12">
+                                    <Badge
+                                        variant="outline"
+                                        className="w-fit border-primary/40 text-primary text-xs"
+                                    >
+                                        Featured Article
+                                    </Badge>
+
+                                    <h2 className="mt-4 font-display text-3xl font-bold tracking-tight transition-colors duration-200 group-hover:text-primary lg:text-4xl">
+                                        {featuredPost.title}
+                                    </h2>
+
+                                    <p className="mt-4 leading-relaxed text-muted-foreground">
+                                        {featuredPost.excerpt}
+                                    </p>
+
+                                    <div className="mt-6 flex items-center gap-4 text-sm text-muted-foreground">
+                                        <span className="inline-flex items-center gap-1.5">
+                                            <Calendar className="h-3.5 w-3.5" />
+                                            {featuredPost.date}
+                                        </span>
+                                        <span className="inline-flex items-center gap-1.5">
+                                            <Clock className="h-3.5 w-3.5" />
+                                            {featuredPost.readTime}
+                                        </span>
+                                    </div>
+
+                                    <div className="mt-4 flex flex-wrap gap-1.5">
+                                        {featuredPost.tags.slice(0, 5).map((tag) => (
+                                            <span
+                                                key={tag}
+                                                className="rounded-full bg-secondary/50 px-2.5 py-0.5 text-xs text-muted-foreground"
+                                            >
+                                                {tag}
+                                            </span>
+                                        ))}
+                                        {featuredPost.tags.length > 5 && (
+                                            <span className="text-xs text-muted-foreground/50">
+                                                +{featuredPost.tags.length - 5}
+                                            </span>
+                                        )}
+                                    </div>
+
+                                    {/* Arrow indicator */}
+                                    <span className="mt-8 ml-auto inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground/0 transition-all duration-300 group-hover:text-primary">
+                                        Read Article
+                                        <ArrowRight className="h-4 w-4" />
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
                     </ScrollReveal>
                 )}
 
@@ -167,15 +222,14 @@ export function BlogPageClient({ posts, tags }: BlogPageClientProps) {
                 >
                     {filteredPosts
                         .filter((post) => {
-                            // Only exclude the first featured post when not searching (it's displayed separately)
                             if (!searchQuery && selectedTags.length === 0 && featuredPost) {
-                                return post.slug !== featuredPost.slug;
+                                return post.slugAsParams !== featuredPost.slugAsParams;
                             }
                             return true;
                         })
-                        .map((post) => (
-                            <StaggerItem key={post.slug}>
-                                <BlogCard post={post} />
+                        .map((post, i) => (
+                            <StaggerItem key={post.slugAsParams}>
+                                <BlogCard post={post} index={i} />
                             </StaggerItem>
                         ))}
                 </StaggerContainer>
@@ -199,113 +253,5 @@ export function BlogPageClient({ posts, tags }: BlogPageClientProps) {
                 )}
             </div>
         </div>
-    );
-}
-
-interface BlogCardProps {
-    post: BlogPost;
-}
-
-function BlogCard({ post }: BlogCardProps) {
-    return (
-        <Link href={`/${post.slug}`}>
-            <motion.article
-                whileHover={{ y: -5 }}
-                transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                className="group relative h-full overflow-hidden rounded-xl border border-border bg-card transition-all hover:border-primary/50"
-            >
-                {/* Glow effect on hover */}
-                <motion.div
-                    className="pointer-events-none absolute inset-0 -z-10 opacity-0 blur-xl transition-opacity duration-500 group-hover:opacity-20"
-                    style={{
-                        background: "radial-gradient(circle at 50% 0%, #00ffff, transparent 60%)",
-                    }}
-                />
-
-                <div className="relative p-6">
-                    {/* Meta with animated icons */}
-                    <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                        <motion.span
-                            className="flex items-center gap-1"
-                            whileHover={{ scale: 1.05 }}
-                        >
-                            <motion.div
-                                whileHover={{ rotate: [0, -10, 10, -10, 0] }}
-                                transition={{ duration: 0.5 }}
-                            >
-                                <Calendar className="h-3.5 w-3.5" />
-                            </motion.div>
-                            {post.date}
-                        </motion.span>
-                        <motion.span
-                            className="flex items-center gap-1"
-                            whileHover={{ scale: 1.05 }}
-                        >
-                            <motion.div
-                                whileHover={{ rotate: 360 }}
-                                transition={{ duration: 0.6 }}
-                            >
-                                <Clock className="h-3.5 w-3.5" />
-                            </motion.div>
-                            {post.readTime}
-                        </motion.span>
-                    </div>
-
-                    {/* Title with slide on hover */}
-                    <motion.h3
-                        className="mt-4 text-lg font-semibold transition-colors group-hover:text-primary"
-                        whileHover={{ x: 3 }}
-                        transition={{ type: "spring", stiffness: 400 }}
-                    >
-                        {post.title}
-                    </motion.h3>
-
-                    {/* Excerpt */}
-                    <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">
-                        {post.excerpt}
-                    </p>
-
-                    {/* Tags with staggered animation */}
-                    <div className="mt-4 flex flex-wrap gap-2">
-                        {post.tags.map((tag, index) => (
-                            <motion.div
-                                key={tag}
-                                initial={{ opacity: 0, scale: 0.8 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                transition={{
-                                    delay: 0.1 * index,
-                                    type: "spring",
-                                    stiffness: 200,
-                                }}
-                            >
-                                <Badge
-                                    variant="secondary"
-                                    className="bg-secondary/50 text-xs transition-all hover:scale-110 hover:bg-secondary cursor-default"
-                                >
-                                    {tag}
-                                </Badge>
-                            </motion.div>
-                        ))}
-                    </div>
-
-                    {/* Read more with enhanced animation */}
-                    <motion.div
-                        className="mt-4 flex items-center gap-1 text-sm font-medium text-primary"
-                        whileHover={{ x: 5 }}
-                        transition={{ type: "spring", stiffness: 400 }}
-                    >
-                        <span className="opacity-0 transition-opacity group-hover:opacity-100">
-                            Read article
-                        </span>
-                        <motion.div
-                            className="opacity-0 transition-opacity group-hover:opacity-100"
-                            whileHover={{ x: 2, y: -2 }}
-                        >
-                            <ArrowUpRight className="h-3.5 w-3.5" />
-                        </motion.div>
-                    </motion.div>
-                </div>
-            </motion.article>
-        </Link>
     );
 }

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tilt-card",
+  "title": "3D Tilt Card",
+  "description": "Interactive tilt card reacting to cursor position.",
+  "author": "Karanjot Singh <karanjot@genzcareer.in>",
+  "type": "registry:component",
+  "dependencies": [
+    "framer-motion"
+  ],
+  "files": [
+    {
+      "path": "src/registry/tilt-card/tilt-card.tsx",
+      "type": "registry:component",
+      "content": "\"use client\";\n\nimport { motion } from \"framer-motion\";\nimport { ReactNode, useRef } from \"react\";\n\nexport interface TiltCardProps {\n    children: ReactNode;\n    className?: string;\n    tiltAmount?: number;\n}\n\nexport function TiltCard({\n    children,\n    className = \"\",\n    tiltAmount = 10,\n}: TiltCardProps) {\n    const ref = useRef<HTMLDivElement>(null);\n\n    const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {\n        if (!ref.current) return;\n        const rect = ref.current.getBoundingClientRect();\n        const x = (e.clientX - rect.left) / rect.width - 0.5;\n        const y = (e.clientY - rect.top) / rect.height - 0.5;\n\n        ref.current.style.transform = `\n      perspective(1000px) \n      rotateY(${x * tiltAmount}deg) \n      rotateX(${-y * tiltAmount}deg)\n    `;\n    };\n\n    const handleMouseLeave = () => {\n        if (!ref.current) return;\n        ref.current.style.transform =\n            'perspective(1000px) rotateY(0deg) rotateX(0deg)';\n    };\n\n    return (\n        <motion.div\n            ref={ref}\n            onMouseMove={handleMouseMove}\n            onMouseLeave={handleMouseLeave}\n            className={`transition-transform duration-200 ${className}`}\n            whileHover={{ scale: 1.02 }}\n            style={{ transformStyle: \"preserve-3d\" }}\n        >\n            {children}\n        </motion.div>\n    );\n}\n"
+    }
+  ],
+  "docs": "https://karanjot.co.in/components/tilt-card"
+}

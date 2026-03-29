@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
+import { siteConfig } from "@/config/site.config";
 
 export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
-    const username = searchParams.get("username") || "Karanjot786";
+    const username =
+        searchParams.get("username") ||
+        process.env.GITHUB_USERNAME ||
+        siteConfig.usernames.github;
 
     if (!username) {
         return NextResponse.json(

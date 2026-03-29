@@ -1,23 +1,43 @@
 "use client";
 
-import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
+import { useRef, useCallback } from "react";
 import { ArrowUpRight, Github, ExternalLink, ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/shared/scroll-reveal";
+import { ScrambleText } from "@/components/shared/scramble-text";
+import { ClipReveal } from "@/components/shared/clip-reveal";
+import { TechPill } from "@/components/shared/tech-pill";
 import { getTechIcons } from "@/lib/tech-icons";
+import { ProjectCard } from "@/components/projects/project-card";
+import { ProjectNumber } from "@/components/projects/project-number";
+import { ProjectFallbackVisual } from "@/components/projects/project-fallback-visual";
 import { projects } from ".velite";
-
-// Define project type from Velite
-type Project = (typeof projects)[number];
 
 // Get featured projects from Velite
 const featuredProjects = projects.filter((p) => p.featured);
 
 export function FeaturedWork() {
     const mainProject = featuredProjects[0];
+    const cardRef = useRef<HTMLDivElement>(null);
+    const spotlightRef = useRef<HTMLDivElement>(null);
+
+    const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+        const card = cardRef.current;
+        const spotlight = spotlightRef.current;
+        if (!card || !spotlight) return;
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        spotlight.style.opacity = "1";
+        spotlight.style.background = `radial-gradient(700px circle at ${x}px ${y}px, rgba(0, 255, 255, 0.07), transparent 40%)`;
+    }, []);
+
+    const handleMouseLeave = useCallback(() => {
+        const spotlight = spotlightRef.current;
+        if (spotlight) spotlight.style.opacity = "0";
+    }, []);
     const mainTechStack = mainProject ? getTechIcons(mainProject.techStack) : [];
 
     if (!mainProject) return null;
@@ -29,13 +49,17 @@ export function FeaturedWork() {
                 <ScrollReveal>
                     <div className="flex items-end justify-between">
                         <div>
-                            <span className="text-sm font-medium uppercase tracking-widest text-primary">
-                                Portfolio
-                            </span>
-                            <h2 className="mt-2 text-headline">
-                                Featured{" "}
-                                <span className="gradient-text">Work</span>
-                            </h2>
+                            <ScrambleText
+                                text="Portfolio"
+                                trigger="inView"
+                                className="text-sm font-medium uppercase tracking-widest text-primary"
+                            />
+                            <ClipReveal delay={0.1} className="mt-2">
+                                <h2 className="text-headline">
+                                    Featured{" "}
+                                    <span className="gradient-text">Work</span>
+                                </h2>
+                            </ClipReveal>
                         </div>
                         <Link
                             href="/projects"
@@ -47,196 +71,127 @@ export function FeaturedWork() {
                     </div>
                 </ScrollReveal>
 
-                {/* Featured Project (Large) */}
+                {/* Hero Featured Project — editorial spread */}
                 <ScrollReveal delay={0.2} className="mt-12">
-                    <motion.div
-                        whileHover={{ y: -5 }}
-                        transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                        className="group relative overflow-hidden rounded-2xl border border-border bg-card transition-all hover:border-primary/50"
+                    <div
+                        ref={cardRef}
+                        onMouseMove={handleMouseMove}
+                        onMouseLeave={handleMouseLeave}
+                        className="group relative overflow-hidden rounded-2xl border border-border bg-card transition-colors duration-300 hover:border-primary/30"
                     >
-                        {/* Glow effect on hover */}
-                        <motion.div
-                            className="pointer-events-none absolute inset-0 -z-10 opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-30"
-                            style={{
-                                background: "radial-gradient(circle at 50% 50%, #00ffff, transparent 70%)",
-                            }}
+                        {/* Cursor-following spotlight */}
+                        <div
+                            ref={spotlightRef}
+                            className="pointer-events-none absolute inset-0 z-[5] opacity-0 transition-opacity duration-300 rounded-2xl"
                         />
-
+                        {/* Invisible overlay link covers entire card */}
+                        <Link
+                            href={`/projects/${mainProject.slugAsParams}`}
+                            className="absolute inset-0 z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                            aria-label={`View details for ${mainProject.title}`}
+                        />
                         <div className="grid lg:grid-cols-2">
-                            {/* Image with zoom effect */}
-                            <div className="relative aspect-video overflow-hidden bg-muted lg:aspect-auto lg:h-full">
-                                <motion.div
-                                    className="absolute inset-0"
-                                    whileHover={{ scale: 1.05 }}
-                                    transition={{ duration: 0.4, ease: "easeOut" }}
-                                >
-                                    {mainProject.coverImage ? (
-                                        <Image
-                                            src={mainProject.coverImage}
-                                            alt={mainProject.title}
-                                            fill
-                                            className="object-cover"
-                                        />
-                                    ) : (
-                                        <>
-                                            <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-transparent to-accent/20" />
-                                            <div className="absolute inset-0 flex items-center justify-center">
-                                                <div className="relative h-64 w-64">
-                                                    <motion.div
-                                                        className="absolute inset-0 rounded-full bg-primary/20 blur-3xl"
-                                                        animate={{
-                                                            scale: [1, 1.2, 1],
-                                                            opacity: [0.3, 0.5, 0.3],
-                                                        }}
-                                                        transition={{
-                                                            duration: 3,
-                                                            repeat: Infinity,
-                                                            ease: "easeInOut",
-                                                        }}
-                                                    />
-                                                    <div className="absolute inset-4 rounded-2xl border border-primary/30 bg-background/50 backdrop-blur-xl">
-                                                        <div className="flex h-full items-center justify-center text-6xl">
-                                                            💼
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </>
-                                    )}
-                                </motion.div>
+                            {/* Cover visual */}
+                            <div className="relative aspect-video overflow-hidden lg:aspect-auto lg:min-h-[420px]">
+                                {mainProject.coverImage ? (
+                                    <Image
+                                        src={mainProject.coverImage}
+                                        alt={mainProject.title}
+                                        fill
+                                        className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                                    />
+                                ) : (
+                                    <ProjectFallbackVisual index={0} />
+                                )}
+
+                                {/* Large decorative number */}
+                                <div className="absolute bottom-4 left-6 z-10 lg:bottom-8 lg:left-8">
+                                    <ProjectNumber number={1} className="!text-[6rem] !text-white/[0.08] lg:!text-[8rem]" />
+                                </div>
                             </div>
 
                             {/* Content */}
                             <div className="flex flex-col justify-center p-8 lg:p-12">
-                                <Badge className="mb-4 w-fit border-primary/50 bg-primary/10 text-primary">
-                                    Featured Project
-                                </Badge>
+                                <div className="flex items-center gap-3">
+                                    <Badge
+                                        variant="outline"
+                                        className="border-primary/40 text-primary text-xs"
+                                    >
+                                        Featured
+                                    </Badge>
+                                    {mainProject.status === "active" && (
+                                        <Badge className="border-emerald-500/40 bg-emerald-500/10 text-emerald-400 text-xs">
+                                            <span className="mr-1.5 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+                                            Active
+                                        </Badge>
+                                    )}
+                                </div>
 
-                                {/* Title as Link */}
-                                <Link href={`/projects/${mainProject.slugAsParams}`}>
-                                    <h3 className="text-title transition-colors hover:text-primary cursor-pointer">
-                                        {mainProject.title}
-                                    </h3>
-                                </Link>
+                                <h3 className="mt-4 font-display text-3xl font-bold tracking-tight transition-colors duration-200 group-hover:text-primary lg:text-4xl">
+                                    {mainProject.title}
+                                </h3>
 
-                                <p className="mt-4 text-muted-foreground">
+                                <p className="mt-4 leading-relaxed text-muted-foreground">
                                     {mainProject.description}
                                 </p>
 
-                                {/* Tech Stack with Icons */}
-                                <div className="mt-6 flex flex-wrap gap-2">
-                                    {mainTechStack.map((tech, index) => {
-                                        const Icon = tech.icon;
-                                        return (
-                                            <motion.div
-                                                key={tech.name}
-                                                initial={{ opacity: 0, scale: 0.8 }}
-                                                animate={{ opacity: 1, scale: 1 }}
-                                                transition={{ delay: 0.1 * index, type: "spring" }}
-                                            >
-                                                <Badge
-                                                    variant="secondary"
-                                                    className="group/badge flex items-center gap-1.5 bg-secondary/50 transition-all hover:scale-105 hover:bg-secondary cursor-default"
-                                                >
-                                                    <motion.span
-                                                        style={{ color: tech.color }}
-                                                        whileHover={{ rotate: 360 }}
-                                                        transition={{ duration: 0.5 }}
-                                                    >
-                                                        <Icon className="h-3.5 w-3.5" />
-                                                    </motion.span>
-                                                    {tech.name}
-                                                </Badge>
-                                            </motion.div>
-                                        );
-                                    })}
+                                {/* Tech stack — interactive pills */}
+                                <div className="relative z-20 mt-6 flex flex-wrap items-center gap-2">
+                                    {mainTechStack.map((tech) => (
+                                        <TechPill
+                                            key={tech.name}
+                                            name={tech.name}
+                                            color={tech.color}
+                                            icon={tech.icon}
+                                        />
+                                    ))}
                                 </div>
 
-                                {/* Links */}
-                                <motion.div
-                                    className="mt-8 flex flex-wrap items-center gap-4"
-                                    initial="hidden"
-                                    animate="visible"
-                                    variants={{
-                                        visible: {
-                                            transition: {
-                                                staggerChildren: 0.1,
-                                                delayChildren: 0.3,
-                                            },
-                                        },
-                                    }}
-                                >
-                                    {/* GitHub Link */}
+                                {/* External links — raised above overlay link (z-20) */}
+                                <div className="relative z-20 mt-8 flex items-center gap-4">
                                     {mainProject.github && (
-                                        <motion.a
+                                        <a
                                             href={mainProject.github}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            variants={{
-                                                hidden: { opacity: 0, y: 20 },
-                                                visible: { opacity: 1, y: 0 },
-                                            }}
-                                            whileHover={{ scale: 1.05, y: -2 }}
-                                            whileTap={{ scale: 0.95 }}
-                                            className="group/btn inline-flex items-center gap-2 rounded-lg border border-border bg-secondary/50 px-4 py-2 text-sm font-medium text-foreground transition-all hover:border-primary hover:bg-primary/10"
-                                            onClick={(e) => e.stopPropagation()}
+                                            className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium transition-colors hover:border-primary/40 hover:text-primary"
                                         >
                                             <Github className="h-4 w-4" />
-                                            <span>Source</span>
-                                            <ExternalLink className="h-3 w-3 opacity-50" />
-                                        </motion.a>
+                                            Source
+                                        </a>
                                     )}
-
-                                    {/* Live Demo Link */}
                                     {mainProject.liveUrl && (
-                                        <motion.a
+                                        <a
                                             href={mainProject.liveUrl}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            variants={{
-                                                hidden: { opacity: 0, y: 20 },
-                                                visible: { opacity: 1, y: 0 },
-                                            }}
-                                            whileHover={{ scale: 1.05, y: -2 }}
-                                            whileTap={{ scale: 0.95 }}
-                                            className="group/btn inline-flex items-center gap-2 rounded-lg border border-border bg-secondary/50 px-4 py-2 text-sm font-medium text-foreground transition-all hover:border-accent hover:bg-accent/10"
-                                            onClick={(e) => e.stopPropagation()}
+                                            className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium transition-colors hover:border-primary/40 hover:text-primary"
                                         >
                                             <ExternalLink className="h-4 w-4" />
-                                            <span>Live Demo</span>
-                                        </motion.a>
+                                            Live Demo
+                                        </a>
                                     )}
 
-                                    {/* View Details Button */}
-                                    <motion.div
-                                        variants={{
-                                            hidden: { opacity: 0, y: 20 },
-                                            visible: { opacity: 1, y: 0 },
-                                        }}
-                                        className="ml-auto"
-                                    >
-                                        <Link href={`/projects/${mainProject.slugAsParams}`}>
-                                            <Button className="group/btn bg-primary text-primary-foreground hover:glow">
-                                                View Details
-                                                <ArrowRight className="ml-2 h-4 w-4" />
-                                            </Button>
-                                        </Link>
-                                    </motion.div>
-                                </motion.div>
+                                    {/* View arrow slides in on hover */}
+                                    <span className="ml-auto inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground/0 transition-all duration-300 group-hover:text-primary">
+                                        View Details
+                                        <ArrowRight className="h-4 w-4" />
+                                    </span>
+                                </div>
                             </div>
                         </div>
-                    </motion.div>
+                    </div>
                 </ScrollReveal>
 
-                {/* Other Projects Grid */}
+                {/* Secondary projects — 3-column grid */}
                 <StaggerContainer
-                    className="mt-8 grid gap-6 md:grid-cols-2"
-                    staggerDelay={0.15}
+                    className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+                    staggerDelay={0.1}
                     delay={0.3}
                 >
-                    {featuredProjects.slice(1).map((project) => (
-                        <StaggerItem key={project.title}>
-                            <ProjectCard project={project} />
+                    {featuredProjects.slice(1).map((project, i) => (
+                        <StaggerItem key={project.slugAsParams}>
+                            <ProjectCard project={project} index={i + 1} />
                         </StaggerItem>
                     ))}
                 </StaggerContainer>
@@ -253,148 +208,5 @@ export function FeaturedWork() {
                 </ScrollReveal>
             </div>
         </section>
-    );
-}
-
-function ProjectCard({ project }: { project: Project }) {
-    const techStack = getTechIcons(project.techStack);
-
-    return (
-        <motion.div
-            whileHover={{ y: -5 }}
-            transition={{ type: "spring", stiffness: 300, damping: 20 }}
-            className="group relative h-full overflow-hidden rounded-xl border border-border bg-card transition-all hover:border-primary/50"
-        >
-            {/* Subtle glow on hover */}
-            <motion.div
-                className="pointer-events-none absolute inset-0 -z-10 opacity-0 blur-xl transition-opacity duration-500 group-hover:opacity-20"
-                style={{
-                    background: "radial-gradient(circle at 50% 0%, #00ffff, transparent 60%)",
-                }}
-            />
-
-            {/* Image with zoom effect */}
-            <div className="relative aspect-video overflow-hidden bg-muted">
-                <motion.div
-                    className="absolute inset-0"
-                    whileHover={{ scale: 1.08 }}
-                    transition={{ duration: 0.3 }}
-                >
-                    {project.coverImage ? (
-                        <Image
-                            src={project.coverImage}
-                            alt={project.title}
-                            fill
-                            className="object-cover"
-                        />
-                    ) : (
-                        <>
-                            <div className="absolute inset-0 bg-gradient-to-br from-accent/20 via-transparent to-primary/20" />
-                            <motion.div
-                                className="absolute inset-0 flex items-center justify-center text-4xl"
-                                whileHover={{ scale: 1.1, rotate: 5 }}
-                                transition={{ duration: 0.3 }}
-                            >
-                                💼
-                            </motion.div>
-                        </>
-                    )}
-                </motion.div>
-            </div>
-
-            {/* Content */}
-            <div className="p-6">
-                {/* Title as Link */}
-                <Link href={`/projects/${project.slugAsParams}`}>
-                    <h3 className="text-lg font-semibold transition-colors hover:text-primary cursor-pointer">
-                        {project.title}
-                    </h3>
-                </Link>
-
-                <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">
-                    {project.description}
-                </p>
-
-                {/* Tech Stack with Icons */}
-                <div className="mt-4 flex flex-wrap gap-2">
-                    {techStack.map((tech, index) => {
-                        const Icon = tech.icon;
-                        return (
-                            <motion.div
-                                key={tech.name}
-                                initial={{ opacity: 0, scale: 0.5 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                transition={{
-                                    delay: 0.05 * index,
-                                    type: "spring",
-                                    stiffness: 200,
-                                }}
-                            >
-                                <Badge
-                                    variant="secondary"
-                                    className="group/badge flex items-center gap-1.5 bg-secondary/50 text-xs transition-all hover:scale-105 hover:bg-secondary cursor-default"
-                                >
-                                    <motion.span
-                                        style={{ color: tech.color }}
-                                        whileHover={{ rotate: 360, scale: 1.2 }}
-                                        transition={{ duration: 0.4 }}
-                                    >
-                                        <Icon className="h-3 w-3" />
-                                    </motion.span>
-                                    {tech.name}
-                                </Badge>
-                            </motion.div>
-                        );
-                    })}
-                </div>
-
-                {/* Actions */}
-                <div className="mt-6 flex items-center gap-2">
-                    {/* GitHub Button */}
-                    {project.github && (
-                        <motion.a
-                            href={project.github}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            whileHover={{ scale: 1.08, y: -2 }}
-                            whileTap={{ scale: 0.95 }}
-                            className="group/btn flex items-center gap-1.5 rounded-lg border border-border bg-secondary/30 px-3 py-1.5 text-xs font-medium transition-all hover:border-primary hover:bg-primary/10"
-                            onClick={(e) => e.stopPropagation()}
-                        >
-                            <Github className="h-3.5 w-3.5" />
-                            Code
-                        </motion.a>
-                    )}
-
-                    {/* Live Demo Button */}
-                    {project.liveUrl && (
-                        <motion.a
-                            href={project.liveUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            whileHover={{ scale: 1.08, y: -2 }}
-                            whileTap={{ scale: 0.95 }}
-                            className="group/btn flex items-center gap-1.5 rounded-lg border border-border bg-secondary/30 px-3 py-1.5 text-xs font-medium transition-all hover:border-accent hover:bg-accent/10"
-                            onClick={(e) => e.stopPropagation()}
-                        >
-                            <ExternalLink className="h-3.5 w-3.5" />
-                            Demo
-                        </motion.a>
-                    )}
-
-                    {/* View Details Link */}
-                    <Link href={`/projects/${project.slugAsParams}`} className="ml-auto">
-                        <motion.button
-                            whileHover={{ scale: 1.08, x: 2 }}
-                            whileTap={{ scale: 0.95 }}
-                            className="group/details flex items-center gap-1 text-xs font-medium text-primary transition-colors hover:text-primary/80"
-                        >
-                            Details
-                            <ArrowRight className="h-3 w-3" />
-                        </motion.button>
-                    </Link>
-                </div>
-            </div>
-        </motion.div>
     );
 }

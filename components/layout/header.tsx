@@ -7,7 +7,7 @@ import { motion, AnimatePresence, useMotionValue, useSpring } from "framer-motio
 import { Menu, X, Sparkles, Search, Home, FileText, FolderKanban, Box, Mail, Command as CommandIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import {
     CommandDialog,
     CommandEmpty,
@@ -79,6 +79,7 @@ export function Header() {
             <div className="mx-auto max-w-7xl px-6 py-4">
                 <motion.nav
                     className="flex items-center justify-between rounded-2xl border border-border/50 bg-background/80 px-6 py-3 backdrop-blur-xl"
+                    style={{ borderColor: "rgba(255, 255, 255, 0.05)" }}
                     whileHover={{ borderColor: "rgba(0, 255, 255, 0.2)" }}
                     transition={{ duration: 0.3 }}
                 >
@@ -225,6 +226,8 @@ export function Header() {
                             side="right"
                             className="w-full border-border/50 bg-background/95 backdrop-blur-xl"
                         >
+                            <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
+                            <SheetDescription className="sr-only">Site navigation links</SheetDescription>
                             <nav className="mt-12 flex flex-col gap-6">
                                 {navLinks.map((link, index) => (
                                     <motion.div

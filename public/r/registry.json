@@ -1,0 +1,103 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "karanjot",
+  "homepage": "https://karanjot.co.in/components",
+  "items": [
+    {
+      "name": "magnetic-button",
+      "title": "Magnetic Button",
+      "description": "A button wrapper that subtly follows cursor movement.",
+      "author": "Karanjot Singh <karanjot@genzcareer.in>",
+      "type": "registry:component",
+      "dependencies": [
+        "framer-motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/magnetic-button/magnetic-button.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "docs": "https://karanjot.co.in/components/magnetic-button"
+    },
+    {
+      "name": "text-reveal",
+      "title": "Text Reveal",
+      "description": "Staggered reveal animation for words and headlines.",
+      "author": "Karanjot Singh <karanjot@genzcareer.in>",
+      "type": "registry:component",
+      "dependencies": [
+        "framer-motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/text-reveal/text-reveal.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "docs": "https://karanjot.co.in/components/text-reveal"
+    },
+    {
+      "name": "scroll-reveal",
+      "title": "Scroll Reveal",
+      "description": "Viewport-based entrance animations for sections and cards.",
+      "author": "Karanjot Singh <karanjot@genzcareer.in>",
+      "type": "registry:component",
+      "dependencies": [
+        "framer-motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/scroll-reveal/scroll-reveal.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "docs": "https://karanjot.co.in/components/scroll-reveal"
+    },
+    {
+      "name": "gradient-card",
+      "title": "Gradient Card",
+      "description": "Card with animated gradient border on hover.",
+      "author": "Karanjot Singh <karanjot@genzcareer.in>",
+      "type": "registry:component",
+      "files": [
+        {
+          "path": "src/registry/gradient-card/gradient-card.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "docs": "https://karanjot.co.in/components/gradient-card"
+    },
+    {
+      "name": "glow-button",
+      "title": "Glow Button",
+      "description": "Call-to-action button with configurable glow behavior.",
+      "author": "Karanjot Singh <karanjot@genzcareer.in>",
+      "type": "registry:component",
+      "files": [
+        {
+          "path": "src/registry/glow-button/glow-button.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "docs": "https://karanjot.co.in/components/glow-button"
+    },
+    {
+      "name": "tilt-card",
+      "title": "3D Tilt Card",
+      "description": "Interactive tilt card reacting to cursor position.",
+      "author": "Karanjot Singh <karanjot@genzcareer.in>",
+      "type": "registry:component",
+      "dependencies": [
+        "framer-motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/tilt-card/tilt-card.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "docs": "https://karanjot.co.in/components/tilt-card"
+    }
+  ]
+}

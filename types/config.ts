@@ -28,6 +28,9 @@ export interface SiteConfig {
         linkedin: string;
         email: string;
     };
+    usernames: {
+        github: string;
+    };
     stats: {
         yearsOfExperience: number;
         projectsCompleted: number;
@@ -128,11 +131,16 @@ export interface Project {
 }
 
 // Experience Types
+export type ExperiencePositionIcon = "code" | "design" | "education" | "business" | "idea";
+
 export interface Experience {
     id: string;
     company: string;
     companyUrl?: string;
+    /** URL to a company logo image. Takes priority over companyIcon. */
     logo?: string;
+    /** react-icons icon to display beside the company name (used when logo is not set). */
+    companyIcon?: IconType;
     role: string;
     location: string;
     locationType: "remote" | "hybrid" | "onsite";
@@ -144,6 +152,8 @@ export interface Experience {
     technologies: TechStack[];
     teamSize?: number;
     projectsCount?: number;
+    positionIcon?: ExperiencePositionIcon;
+    isExpanded?: boolean;
 }
 
 // Blog Post Types

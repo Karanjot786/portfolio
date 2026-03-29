@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "scroll-reveal",
+  "title": "Scroll Reveal",
+  "description": "Viewport-based entrance animations for sections and cards.",
+  "author": "Karanjot Singh <karanjot@genzcareer.in>",
+  "type": "registry:component",
+  "dependencies": [
+    "framer-motion"
+  ],
+  "files": [
+    {
+      "path": "src/registry/scroll-reveal/scroll-reveal.tsx",
+      "type": "registry:component",
+      "content": "\"use client\";\n\nimport { motion } from \"framer-motion\";\nimport { ReactNode } from \"react\";\n\nexport interface ScrollRevealProps {\n    children: ReactNode;\n    className?: string;\n    delay?: number;\n    direction?: \"up\" | \"down\" | \"left\" | \"right\";\n}\n\nexport function ScrollReveal({\n    children,\n    className = \"\",\n    delay = 0,\n    direction = \"up\",\n}: ScrollRevealProps) {\n    const directions = {\n        up: { y: 40, x: 0 },\n        down: { y: -40, x: 0 },\n        left: { y: 0, x: 40 },\n        right: { y: 0, x: -40 },\n    };\n\n    return (\n        <motion.div\n            className={className}\n            initial={{ opacity: 0, ...directions[direction] }}\n            whileInView={{ opacity: 1, x: 0, y: 0 }}\n            viewport={{ once: true, margin: \"-100px\" }}\n            transition={{\n                duration: 0.6,\n                delay,\n                ease: [0.22, 1, 0.36, 1],\n            }}\n        >\n            {children}\n        </motion.div>\n    );\n}\n"
+    }
+  ],
+  "docs": "https://karanjot.co.in/components/scroll-reveal"
+}

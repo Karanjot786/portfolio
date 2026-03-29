@@ -2,13 +2,16 @@
 
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowLeft, Github, ExternalLink, Calendar, ArrowRight } from "lucide-react";
-import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { MDXContent } from "@/components/mdx/mdx-content";
+import { ScrollReveal, StaggerContainer, StaggerItem } from "@/components/shared/scroll-reveal";
+import { TechPill } from "@/components/shared/tech-pill";
 import { getTechIcons } from "@/lib/tech-icons";
+import { ProjectNumber } from "@/components/projects/project-number";
+import { ProjectFallbackVisual } from "@/components/projects/project-fallback-visual";
 import { use } from "react";
 import { projects } from ".velite";
 
@@ -17,22 +20,17 @@ type Params = Promise<{ slug: string }>;
 export default function ProjectPage({ params }: { params: Params }) {
     const { slug } = use(params);
 
-    // Get project from Velite (single source of truth)
     const project = projects.find((p) => p.slugAsParams === slug);
 
     if (!project) {
         notFound();
     }
 
-    // Get tech stack icons from mapping
     const techStack = getTechIcons(project.techStack);
+    const projectIndex = projects.findIndex((p) => p.slugAsParams === slug);
+    const prevProject = projectIndex > 0 ? projects[projectIndex - 1] : null;
+    const nextProject = projectIndex < projects.length - 1 ? projects[projectIndex + 1] : null;
 
-    // Get next and previous projects for navigation
-    const currentIndex = projects.findIndex((p) => p.slugAsParams === slug);
-    const prevProject = currentIndex > 0 ? projects[currentIndex - 1] : null;
-    const nextProject = currentIndex < projects.length - 1 ? projects[currentIndex + 1] : null;
-
-    // Format date range
     const formatDateRange = () => {
         const start = project.startDate || "Unknown";
         const end = project.endDate || "Present";
@@ -51,13 +49,40 @@ export default function ProjectPage({ params }: { params: Params }) {
                     Back to Projects
                 </Link>
 
-                {/* Header */}
-                <header className="mt-8">
-                    <div className="flex flex-wrap items-center gap-4">
+                {/* Hero section */}
+                <header className="relative mt-8">
+                    {/* Decorative project number */}
+                    <div className="absolute -left-4 -top-6 z-0 hidden lg:block">
+                        <ProjectNumber number={projectIndex + 1} className="!text-[10rem]" />
+                    </div>
+
+                    {/* Cover image */}
+                    {project.coverImage && (
+                        <div className="relative mb-10 aspect-[21/9] overflow-hidden rounded-2xl">
+                            <Image
+                                src={project.coverImage}
+                                alt={project.title}
+                                fill
+                                className="object-cover"
+                                priority
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent" />
+                        </div>
+                    )}
+
+                    {!project.coverImage && (
+                        <div className="relative mb-10 aspect-[21/9] overflow-hidden rounded-2xl">
+                            <ProjectFallbackVisual index={projectIndex} />
+                        </div>
+                    )}
+
+                    {/* Meta row */}
+                    <div className="relative z-10 flex flex-wrap items-center gap-3">
                         {project.categories.map((category) => (
                             <Badge
                                 key={category}
-                                className="bg-primary/10 text-primary border-primary/50"
+                                variant="outline"
+                                className="border-primary/40 text-primary text-xs"
                             >
                                 {category}
                             </Badge>
@@ -67,74 +92,57 @@ export default function ProjectPage({ params }: { params: Params }) {
                             {formatDateRange()}
                         </span>
                         {project.status === "active" && (
-                            <Badge className="bg-green-500/10 text-green-500 border-green-500/50">
+                            <Badge className="border-emerald-500/40 bg-emerald-500/10 text-emerald-400 text-xs">
+                                <span className="mr-1.5 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
                                 Active Development
                             </Badge>
                         )}
                     </div>
-                    <h1 className="mt-4 text-4xl font-bold tracking-tight">{project.title}</h1>
-                    <p className="mt-4 text-lg text-muted-foreground">
+
+                    {/* Title */}
+                    <h1 className="relative z-10 mt-4 font-display text-4xl font-bold tracking-tight lg:text-5xl">
+                        {project.title}
+                    </h1>
+
+                    <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
                         {project.description}
                     </p>
 
-                    {/* Tech Stack Tags with Icons */}
-                    <div className="mt-6 flex flex-wrap gap-2">
-                        {techStack.map((tech, index) => {
-                            const Icon = tech.icon;
-                            return (
-                                <motion.div
-                                    key={tech.name}
-                                    initial={{ opacity: 0, scale: 0.8 }}
-                                    animate={{ opacity: 1, scale: 1 }}
-                                    transition={{ delay: 0.1 * index, type: "spring" }}
-                                >
-                                    <Badge
-                                        variant="secondary"
-                                        className="group flex items-center gap-1.5 bg-secondary/50 transition-all hover:scale-105 hover:bg-secondary cursor-default"
-                                    >
-                                        <motion.span
-                                            style={{ color: tech.color }}
-                                            whileHover={{ rotate: 360 }}
-                                            transition={{ duration: 0.5 }}
-                                        >
-                                            <Icon className="h-3.5 w-3.5" />
-                                        </motion.span>
-                                        {tech.name}
-                                    </Badge>
-                                </motion.div>
-                            );
-                        })}
+                    {/* Tech stack */}
+                    <div className="mt-6 flex flex-wrap items-center gap-2">
+                        {techStack.map((tech) => (
+                            <TechPill
+                                key={tech.name}
+                                name={tech.name}
+                                color={tech.color}
+                                icon={tech.icon}
+                            />
+                        ))}
                     </div>
 
-                    {/* Links with micro-interactions */}
+                    {/* Action buttons */}
                     <div className="mt-8 flex flex-wrap gap-4">
                         {project.github && (
-                            <motion.a
+                            <a
                                 href={project.github}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                whileHover={{ scale: 1.05, y: -2 }}
-                                whileTap={{ scale: 0.95 }}
+                                className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
                             >
-                                <Button className="group bg-primary hover:glow">
-                                    <Github className="mr-2 h-4 w-4" />
-                                    View Source
-                                </Button>
-                            </motion.a>
+                                <Github className="h-4 w-4" />
+                                View Source
+                            </a>
                         )}
                         {project.liveUrl && (
-                            <motion.a
+                            <a
                                 href={project.liveUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                whileHover={{ scale: 1.05, y: -2 }}
-                                whileTap={{ scale: 0.95 }}
+                                className="inline-flex items-center gap-2 rounded-lg border border-border px-5 py-2.5 text-sm font-medium transition-colors hover:border-primary/40 hover:text-primary"
                             >
-                                <Button variant="outline" className="group hover:border-accent hover:bg-accent/10">
-                                    <ExternalLink className="mr-2 h-4 w-4" />
-                                    Live Demo
-                                </Button>
-                            </motion.a>
+                                <ExternalLink className="h-4 w-4" />
+                                Live Demo
+                            </a>
                         )}
                     </div>
                 </header>
@@ -142,53 +150,40 @@ export default function ProjectPage({ params }: { params: Params }) {
                 <Separator className="my-12" />
 
                 {/* MDX Content */}
-                <motion.article
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.3 }}
-                >
+                <article>
                     <MDXContent code={project.content} />
-                </motion.article>
+                </article>
 
-                {/* Metrics (if available) */}
+                {/* Metrics */}
                 {project.metrics && (
                     <section className="mt-16">
                         <h2 className="text-2xl font-bold">Key Metrics</h2>
-                        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+                        <StaggerContainer className="mt-6 grid gap-4 sm:grid-cols-3" staggerDelay={0.1}>
                             {project.metrics.users && (
-                                <motion.div
-                                    initial={{ opacity: 0, y: 20 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: 0.1 }}
-                                    className="rounded-lg border border-border bg-card p-6 text-center"
-                                >
-                                    <div className="text-2xl font-bold text-primary">{project.metrics.users}</div>
-                                    <div className="mt-2 text-sm text-muted-foreground">Target Users</div>
-                                </motion.div>
+                                <StaggerItem>
+                                    <div className="rounded-lg border border-border bg-card p-6 text-center">
+                                        <div className="text-2xl font-bold text-primary">{project.metrics.users}</div>
+                                        <div className="mt-2 text-sm text-muted-foreground">Target Users</div>
+                                    </div>
+                                </StaggerItem>
                             )}
                             {project.metrics.performance && (
-                                <motion.div
-                                    initial={{ opacity: 0, y: 20 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: 0.2 }}
-                                    className="rounded-lg border border-border bg-card p-6 text-center"
-                                >
-                                    <div className="text-2xl font-bold text-primary">{project.metrics.performance}</div>
-                                    <div className="mt-2 text-sm text-muted-foreground">Performance</div>
-                                </motion.div>
+                                <StaggerItem>
+                                    <div className="rounded-lg border border-border bg-card p-6 text-center">
+                                        <div className="text-2xl font-bold text-primary">{project.metrics.performance}</div>
+                                        <div className="mt-2 text-sm text-muted-foreground">Performance</div>
+                                    </div>
+                                </StaggerItem>
                             )}
                             {project.metrics.coverage && (
-                                <motion.div
-                                    initial={{ opacity: 0, y: 20 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: 0.3 }}
-                                    className="rounded-lg border border-border bg-card p-6 text-center"
-                                >
-                                    <div className="text-2xl font-bold text-primary">{project.metrics.coverage}</div>
-                                    <div className="mt-2 text-sm text-muted-foreground">Coverage</div>
-                                </motion.div>
+                                <StaggerItem>
+                                    <div className="rounded-lg border border-border bg-card p-6 text-center">
+                                        <div className="text-2xl font-bold text-primary">{project.metrics.coverage}</div>
+                                        <div className="mt-2 text-sm text-muted-foreground">Coverage</div>
+                                    </div>
+                                </StaggerItem>
                             )}
-                        </div>
+                        </StaggerContainer>
                     </section>
                 )}
 

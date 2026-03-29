@@ -8,7 +8,6 @@ import {
     SiPostgresql,
     SiMongodb,
     SiDocker,
-    SiAmazon,
     SiGraphql,
     SiTailwindcss,
     SiGit,
@@ -16,6 +15,7 @@ import {
     SiTensorflow,
     SiRedis,
 } from "react-icons/si";
+import { FaAws } from "react-icons/fa";
 
 export const skillsData: SkillCategory[] = [
     {
@@ -102,7 +102,7 @@ export const skillsData: SkillCategory[] = [
             },
             {
                 name: "AWS",
-                icon: SiAmazon,
+                icon: FaAws,
                 color: "#FF9900",
                 proficiency: 70,
                 yearsOfExperience: 2,

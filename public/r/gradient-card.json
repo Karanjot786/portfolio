@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "gradient-card",
+  "title": "Gradient Card",
+  "description": "Card with animated gradient border on hover.",
+  "author": "Karanjot Singh <karanjot@genzcareer.in>",
+  "type": "registry:component",
+  "files": [
+    {
+      "path": "src/registry/gradient-card/gradient-card.tsx",
+      "type": "registry:component",
+      "content": "\"use client\";\n\nimport { ReactNode } from \"react\";\n\nexport interface GradientCardProps {\n    children: ReactNode;\n    className?: string;\n}\n\nexport function GradientCard({ children, className = \"\" }: GradientCardProps) {\n    return (\n        <div className={`group relative overflow-hidden rounded-xl ${className}`}>\n            {/* Gradient border */}\n            <div\n                className=\"absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100\"\n                style={{\n                    background: \"linear-gradient(135deg, #00ffff 0%, #7c3aed 50%, #f472b6 100%)\",\n                    padding: \"1px\",\n                    borderRadius: \"inherit\",\n                }}\n            />\n\n            {/* Content */}\n            <div className=\"relative rounded-xl border border-gray-700 bg-gray-900 p-6 transition-all duration-300 group-hover:border-transparent\">\n                {children}\n            </div>\n        </div>\n    );\n}\n"
+    }
+  ],
+  "docs": "https://karanjot.co.in/components/gradient-card"
+}

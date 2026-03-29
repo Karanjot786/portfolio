@@ -13,6 +13,8 @@ export const featuresConfig = {
 
     // Cursor & UI Effects
     customCursor: true,
+    cursorTrail: true,
+    velocitySkew: true,
     scrollProgress: true,
     magneticButtons: true,
 

@@ -2,10 +2,10 @@ import { SiteConfig } from "@/types/config";
 
 export const siteConfig: SiteConfig = {
     name: "Karanjot Singh",
-    title: "Karanjot Singh | Full Stack Developer & Open-Source Contributor",
-    tagline: "Building exceptional digital experiences",
+    title: "Karanjot Singh | Founder & Open-Source Contributor",
+    tagline: "I build products and give back to open source.",
     description:
-        "Full Stack Developer and Open-Source Contributor. Building beautiful, accessible, and performant web experiences with React, Next.js, and TypeScript.",
+        "Founder of GenZCareer. GSoC 2024 contributor at GA4GH. I build with Python, Next.js, and Django. Active contributor to ELIXIR Cloud & AAI.",
     url: "https://karanjot.co.in",
     ogImage: "/images/og/og-default.jpg",
 
@@ -14,11 +14,11 @@ export const siteConfig: SiteConfig = {
         email: "karanjot@genzcareer.in",
         avatar: "/images/avatar.png",
         bio: {
-            short: "Full Stack Developer & Open-Source Contributor. Building beautiful, accessible, and performant web experiences.",
-            long: "I'm a Full Stack Developer with a passion for building products that make a difference. I specialize in creating scalable, accessible, and performant applications using modern technologies like React, Next.js, and TypeScript. My journey in tech started with curiosity about how websites work, and it has evolved into a career where I get to architect complex systems and contribute to the open-source community.",
+            short: "Founder of GenZCareer. GSoC 2024 at GA4GH. Open source contributor at ELIXIR Cloud & AAI.",
+            long: "I started GenZCareer to match Gen Z jobseekers with the right roles. During GSoC 2024, I built CrateGen at GA4GH, a Python library for genomic data interoperability. I've been contributing to ELIXIR Cloud & AAI since April 2023, working on cloud infrastructure for life science research. I also run 1MinSummary, a daily newsletter with 10,000+ subscribers.",
         },
         location: {
-            city: "India",
+            city: "Ludhiana, India",
             country: "India",
             timezone: "UTC+5:30",
         },
@@ -30,11 +30,14 @@ export const siteConfig: SiteConfig = {
         linkedin: "https://www.linkedin.com/in/karanjot786/",
         email: "karanjot@genzcareer.in",
     },
+    usernames: {
+        github: "Karanjot786",
+    },
 
     stats: {
-        yearsOfExperience: 5,
-        projectsCompleted: 50,
-        githubContributions: 30,
-        linesOfCode: "10K+",
+        yearsOfExperience: 3,
+        projectsCompleted: 20,
+        githubContributions: 8600,
+        linesOfCode: "50K+",
     },
 };

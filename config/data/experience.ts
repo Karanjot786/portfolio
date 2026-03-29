@@ -3,7 +3,6 @@ import {
     SiNextdotjs,
     SiJavascript,
     SiPython,
-    SiAmazon,
     SiDocker,
     SiDjango,
     SiDigitalocean,
@@ -12,31 +11,36 @@ import {
     SiKubernetes,
     SiC,
     SiGnubash,
+    SiGooglescholar,
 } from "react-icons/si";
+import { FaAws, FaRocket, FaNewspaper, FaCode, FaServer } from "react-icons/fa";
 
 export const experienceData: Experience[] = [
     {
         id: "1",
         company: "GenZCareer",
         companyUrl: "",
+        companyIcon: FaRocket,
         role: "Founder & CEO",
         location: "Ludhiana, Punjab, India",
         locationType: "onsite",
         startDate: "2025-01",
         current: true,
+        positionIcon: "idea",
+        isExpanded: true,
         description:
-            "Founded GenZCareer to simplify and personalize the job search process for Gen Z with an AI-driven platform.",
+            "Started GenZCareer to make job search less painful for Gen Z. Built the product from zero.",
         highlights: [
-            "Conceptualized and launched an AI-driven platform to address youth unemployment challenges.",
-            "Built an MVP in under ~3 months, integrating a web scraper, AI recommendation engine, and beta resume builder.",
-            "Led MVP launch by owning product strategy and user experience design.",
-            "Coordinated product strategy, technical architecture, user acquisition, and investor outreach.",
+            "Built and launched an AI-driven platform for youth employment.",
+            "Shipped the MVP in under 3 months: web scraper, AI recommendation engine, and resume builder.",
+            "Owned product strategy and user experience from day one.",
+            "Ran product, architecture, user acquisition, and investor conversations.",
         ],
         technologies: [
             { name: "Next.js", icon: SiNextdotjs, color: "#ffffff" },
             { name: "JavaScript", icon: SiJavascript, color: "#F7DF1E" },
             { name: "Python", icon: SiPython, color: "#3776AB" },
-            { name: "AWS", icon: SiAmazon, color: "#FF9900" },
+            { name: "AWS", icon: FaAws, color: "#FF9900" },
             { name: "Docker", icon: SiDocker, color: "#2496ED" },
         ],
         teamSize: undefined,
@@ -46,19 +50,21 @@ export const experienceData: Experience[] = [
         id: "2",
         company: "Global Alliance for Genomics and Health (GA4GH)",
         companyUrl: "",
+        companyIcon: SiGooglescholar,
         role: "Google Summer of Code 2024 Contributor",
         location: "Remote",
         locationType: "remote",
         startDate: "2024-05",
         endDate: "2024-11",
         current: false,
+        positionIcon: "code",
         description:
-            "Worked on schema translation and interoperability work related to GA4GH APIs and RO-Crate profiles during GSoC 2024.",
+            "Built CrateGen during GSoC 2024. Translated GA4GH API schemas to RO-Crate profiles.",
         highlights: [
-            "Analyzed and translated GA4GH API schemas to RO-Crate profiles, improving data exchange workflows (stated 40%).",
-            "Developed a Python library to translate the GA4GH API schema, improving data accessibility.",
-            "Collaborated with 2 international mentors in a fully remote environment and delivered milestones ahead of schedule (as stated).",
-            "Applied FAIR data principles (as stated in resume).",
+            "Translated GA4GH API schemas to RO-Crate profiles, cutting data exchange friction by ~40%.",
+            "Wrote a Python library for schema translation that made GA4GH data more accessible.",
+            "Worked with 2 international mentors, fully remote. Delivered milestones ahead of schedule.",
+            "Applied FAIR data principles throughout the project.",
         ],
         technologies: [
             { name: "Python", icon: SiPython, color: "#3776AB" },
@@ -73,22 +79,24 @@ export const experienceData: Experience[] = [
         id: "3",
         company: "ELIXIR Cloud AAI",
         companyUrl: "",
+        companyIcon: FaCode,
         role: "Open Source Contributor",
         location: "Remote",
         locationType: "remote",
         startDate: "2023-04",
         current: true,
+        positionIcon: "code",
         description:
-            "Contributed to open-source work focused on cloud infrastructure and data interoperability in scientific research.",
+            "Open-source contributor since April 2023. Worked on cloud infrastructure and data tooling for scientific research.",
         highlights: [
-            "Contributed to cloud infrastructure work using Docker and AWS, improving reliability and scalability (as stated).",
-            "Enhanced converters for smoother data integration and improved processing efficiency (as stated).",
-            "Helped new contributors navigate the codebase and participated in code reviews/discussions (as stated).",
-            "Contributed to the CrateGen project related to reproducibility in scientific research (as stated).",
+            "Worked on cloud infrastructure with Docker and AWS.",
+            "Improved data converters for smoother integration and faster processing.",
+            "Helped onboard new contributors and reviewed pull requests.",
+            "Contributed to CrateGen for reproducibility in scientific research.",
         ],
         technologies: [
             { name: "Docker", icon: SiDocker, color: "#2496ED" },
-            { name: "AWS", icon: SiAmazon, color: "#FF9900" },
+            { name: "AWS", icon: FaAws, color: "#FF9900" },
             { name: "GitHub", icon: SiGithub, color: "#ffffff" },
             { name: "Kubernetes", icon: SiKubernetes, color: "#326CE5" },
         ],
@@ -99,17 +107,19 @@ export const experienceData: Experience[] = [
         id: "4",
         company: "Great Developers",
         companyUrl: "",
+        companyIcon: FaServer,
         role: "Back-End Developer",
         location: "Punjab, India",
         locationType: "onsite",
         startDate: "2023-02",
         endDate: "2023-05",
         current: false,
+        positionIcon: "code",
         description:
-            "Built backend services and REST APIs and improved server-side performance for web applications.",
+            "Wrote backend services and REST APIs. Focused on performance.",
         highlights: [
-            "Engineered RESTful APIs using C and Docker, improving application performance and reliability (as stated).",
-            "Optimized database queries and server-side logic using Bash and Git to reduce load times (as stated).",
+            "Built RESTful APIs with C and Docker.",
+            "Reduced load times by optimizing database queries and server-side logic.",
         ],
         technologies: [
             { name: "C", icon: SiC, color: "#A8B9CC" },
@@ -124,17 +134,19 @@ export const experienceData: Experience[] = [
         id: "5",
         company: "1MinSummary Newsletter",
         companyUrl: "",
+        companyIcon: FaNewspaper,
         role: "Founder & Author",
         location: "Ludhiana, Punjab, India",
         locationType: "onsite",
-        startDate: "2025-09",
+        startDate: "2024-07",
         current: true,
+        positionIcon: "idea",
         description:
-            "Created and scaled a daily book-summary newsletter focused on short, actionable learning.",
+            "Started a daily book-summary newsletter. Grew it to 10,000+ subscribers.",
         highlights: [
-            "Scaled to 10,000 subscribers (as stated).",
-            "Sent 550K emails in 90 days (as stated).",
-            "Encouraged readers to explore full-length books after quick 1-minute summaries (as stated).",
+            "Grew to 10,000 subscribers.",
+            "Sent 550K emails in 90 days.",
+            "Readers used 1-minute summaries as a starting point for full books.",
         ],
         technologies: [],
         teamSize: undefined,
@@ -148,11 +160,19 @@ export const getCurrentExperience = () => {
 };
 
 export const getAllExperience = () => {
-    return experienceData.sort((a, b) => {
-        // Sort by current first, then by start date
-        if (a.current) return -1;
-        if (b.current) return 1;
-        return new Date(b.startDate).getTime() - new Date(a.startDate).getTime();
+    const toMonthIndex = (date: string) => {
+        const [year, month = "1"] = date.split("-");
+        return Number(year) * 12 + (Number(month) - 1);
+    };
+
+    return [...experienceData].sort((a, b) => {
+        // Sort current roles first, then by start date (desc), then by id for stability
+        if (a.current !== b.current) return a.current ? -1 : 1;
+
+        const startDiff = toMonthIndex(b.startDate) - toMonthIndex(a.startDate);
+        if (startDiff !== 0) return startDiff;
+
+        return a.id.localeCompare(b.id);
     });
 };
 

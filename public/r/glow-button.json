@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "glow-button",
+  "title": "Glow Button",
+  "description": "Call-to-action button with configurable glow behavior.",
+  "author": "Karanjot Singh <karanjot@genzcareer.in>",
+  "type": "registry:component",
+  "files": [
+    {
+      "path": "src/registry/glow-button/glow-button.tsx",
+      "type": "registry:component",
+      "content": "\"use client\";\n\nimport { ReactNode, ButtonHTMLAttributes } from \"react\";\n\nexport interface GlowButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {\n    children: ReactNode;\n    variant?: \"primary\" | \"accent\";\n    glowColor?: string;\n}\n\nexport function GlowButton({\n    children,\n    variant = \"primary\",\n    glowColor,\n    className = \"\",\n    ...props\n}: GlowButtonProps) {\n    const defaultGlow = variant === \"primary\"\n        ? \"rgba(0,255,255,0.4)\"\n        : \"rgba(124,58,237,0.4)\";\n\n    const glow = glowColor || defaultGlow;\n\n    return (\n        <button\n            className={`\n        relative px-6 py-3 rounded-lg font-medium\n        bg-cyan-500 text-white\n        transition-all duration-300\n        hover:scale-105\n        ${className}\n      `}\n            style={{\n                boxShadow: `0 0 0 ${glow}`,\n            }}\n            onMouseEnter={(e) => {\n                e.currentTarget.style.boxShadow = `0 0 20px ${glow}`;\n            }}\n            onMouseLeave={(e) => {\n                e.currentTarget.style.boxShadow = `0 0 0 ${glow}`;\n            }}\n            {...props}\n        >\n            {children}\n        </button>\n    );\n}\n"
+    }
+  ],
+  "docs": "https://karanjot.co.in/components/glow-button"
+}

@@ -1,85 +1,54 @@
 ---
-title: "Building My Portfolio: A Deep Dive into Modern Web Development"
-excerpt: "An in-depth look at how I built this portfolio from scratch using Next.js 15, TypeScript, Tailwind CSS, and a content-first approach with Velite. Learn about the architecture, design decisions, and the tech stack powering this site."
+title: "How I Built This Portfolio"
+excerpt: "A walkthrough of the architecture, design system, and tooling behind this site. Next.js 16, Tailwind CSS v4, Velite, Framer Motion, and a lot of micro-interactions."
 publishedAt: "2026-01-01"
 featured: true
 tags: ["Next.js", "React", "TypeScript", "Portfolio", "Open Source", "Tailwind CSS", "Velite", "MDX"]
 categories: ["Web Development", "Tutorial", "Architecture"]
 author:
   name: "Karanjot Singh"
-  avatar: "/images/avatar.jpg"
-  bio: "Full Stack Developer & Open Source Enthusiast"
+  bio: "Founder & Open-Source Contributor"
 readTime: "15 min read"
 ---
 
-## Introduction
+## Why I built this
 
-Welcome to my portfolio! This isn't just another developer website—it's a carefully crafted showcase of modern web development practices, designed to be both visually stunning and maintainable. In this post, I'll take you behind the scenes and explain every architectural decision, feature, and the reasoning behind the tech stack.
+Most developer portfolios get built once and abandoned. I've done it twice myself. The third time, I decided to fix the root problem: making content updates painless.
 
-Whether you're building your own portfolio or just curious about how modern web apps are structured, this deep dive will give you actionable insights.
+If adding a project requires editing three files and manually importing icons, you stop doing it. The goal was a site where writing a markdown file and merging a PR is the entire workflow.
 
----
-
-## The Vision
-
-Before writing a single line of code, I defined three core principles:
-
-1. **Performance First**: The site must be blazing fast with excellent Core Web Vitals
-2. **Developer Experience**: Easy to maintain, update content, and contribute
-3. **Visual Excellence**: Premium design with smooth animations and micro-interactions
+This post walks through how the site works at the code level. Not a tour of features; the actual implementation decisions, the numbers, and the tradeoffs.
 
 ---
 
-## Tech Stack Overview
+## Stack and why each piece is there
 
-| Layer | Technology | Why |
-|-------|------------|-----|
-| **Framework** | Next.js 15 | App Router, React Server Components, built-in optimization |
-| **Language** | TypeScript | Type safety, better DX, fewer runtime errors |
-| **Styling** | Tailwind CSS + CSS Variables | Utility-first with design tokens |
-| **Components** | shadcn/ui | Accessible, customizable, no vendor lock-in |
-| **Content** | Velite + MDX | Type-safe content layer, markdown flexibility |
-| **Animations** | Framer Motion | Smooth, physics-based animations |
-| **Icons** | Lucide React + React Icons | Beautiful, consistent iconography |
+| Layer | Tool | Why this one |
+|-------|------|-------------|
+| Framework | Next.js 16 (App Router) | React Server Components, static prerendering, Turbopack dev server |
+| Language | TypeScript 5 | Type safety all the way down to content schemas |
+| Styling | Tailwind CSS v4 + CSS variables | Utility-first; design tokens live in CSS custom properties |
+| Components | shadcn/ui | Accessible, copy-paste, no vendor lock-in |
+| Content | Velite + MDX | Build-time type checking on markdown content |
+| Animations | Framer Motion 12 | Spring physics, `useScroll`, `useInView`, `useSpring` |
+| Smooth scroll | Lenis | Momentum-based scroll without breaking native behavior |
+| Icons | Lucide React + React Icons | react-icons covers tech brand icons, Lucide covers UI icons |
+| Validation | Zod 4 | Contact form schema validation |
+| Data fetching | SWR | Client-side fetching for API widgets |
+
+React 19 runs under the hood. Five font families load through `next/font`: Syne (display), Geist Sans (body), Geist Mono (code inline), Space Grotesk (UI labels), and JetBrains Mono (code blocks).
 
 ---
 
-## Architecture Deep Dive
+## The content layer problem
 
-### Project Structure
+I tried three approaches before landing on the current one.
 
-The codebase follows a clean, scalable architecture:
+First attempt: hardcoded arrays of project objects in TypeScript files. Worked fine until I had 10 projects and the file was 400 lines of data with no syntax highlighting for the descriptions.
 
-```
-portfolio/
-├── app/                    # Next.js App Router pages
-│   ├── (routes)/          # Route groups
-│   ├── api/               # API routes (GitHub, Spotify, WakaTime)
-│   └── globals.css        # Global styles & CSS variables
-├── components/
-│   ├── ui/                # shadcn/ui components
-│   ├── sections/          # Page sections (Hero, FeaturedWork, etc.)
-│   ├── effects/           # Visual effects (cursor, scroll progress)
-│   ├── easter-eggs/       # Fun hidden features 🎮
-│   └── shared/            # Reusable components
-├── content/
-│   ├── blog/              # MDX blog posts
-│   └── projects/          # MDX project descriptions
-├── lib/
-│   ├── tech-icons.ts      # Tech stack icon mapping
-│   └── utils.ts           # Utility functions
-└── velite.config.ts       # Content schema definitions
-```
+Second attempt: a headless CMS. The roundtrip killed it. Write content in the CMS dashboard, wait for webhook, rebuild, check if the formatting survived. Too many steps.
 
-### The Content Layer: Velite + MDX
-
-One of the most important decisions was choosing **Velite** for content management. Unlike traditional CMS solutions, Velite:
-
-- **Compiles at build time**: Content is type-safe and validated
-- **Uses MDX**: Full React components inside markdown
-- **Generates TypeScript types**: No runtime errors from content
-
-Here's how the blog collection is defined:
+Third attempt: Velite + MDX. This is what stuck. Velite compiles MDX at build time and generates TypeScript types from your schemas. The blog collection looks like this:
 
 ```typescript
 const blog = defineCollection({
@@ -94,269 +63,298 @@ const blog = defineCollection({
         featured: s.boolean().default(false),
         tags: s.array(s.string()).default([]),
         categories: s.array(s.string()).default([]),
-        author: s.object({
-            name: s.string(),
-            avatar: s.string(),
-            bio: s.string(),
-        }),
-        readTime: s.string().optional(),
     }),
 });
 ```
 
-### Open Source Ready
+If you misspell a field or pass the wrong type, the build fails. No silent runtime errors from bad content. The MDX layer also supports rehype-pretty-code with the `github-dark` theme and rehype-slug for automatic heading anchors.
 
-The project data architecture was designed with contributors in mind:
+Projects work the same way. The schema enforces `status` as an enum of `"active" | "completed" | "archived"` and `techStack` as a string array. The string array feeds into a global icon mapping (more on that later).
 
-**Adding a new project is simple:**
-1. Create `content/projects/my-project.mdx`
-2. Fill in the frontmatter (title, description, techStack)
-3. Write the content in MDX
-4. Submit a PR!
+---
 
-Tech stack icons are mapped from simple strings:
+## How the tech icon system works
+
+Every tech stack label on the site, whether in the hero section, project cards, or experience timeline, comes from a single mapping in `lib/tech-icons.ts`:
 
 ```typescript
-// lib/tech-icons.ts
 export const techIcons = {
     "React": { icon: SiReact, color: "#61DAFB" },
     "Python": { icon: SiPython, color: "#3776AB" },
     "Next.js": { icon: SiNextdotjs, color: "#ffffff" },
-    // ... more mappings
+    "Docker": { icon: SiDocker, color: "#2496ED" },
+    // 20+ more entries
 };
 ```
 
-This means contributors don't need to understand TypeScript—just add their tech to the mapping!
+Project MDX files specify `techStack: ["React", "Python", "Docker"]` in frontmatter. The `getTechIcons()` helper resolves those strings into icon components and hex colors, which feed into the `TechPill` component.
+
+TechPill renders each badge with hover interactions: 1.08x scale, 4px lift, 360-degree icon spin, and a color-matched blur glow behind it. The border gets a matching glow ring using inline `boxShadow`. All driven by Framer Motion `whileHover`.
+
+Adding a new tech to the system means adding one line to the mapping file. Contributors do not need to know about the component layer.
 
 ---
 
-## Design System
+## The design system
 
-### CSS Variables & Theming
-
-The entire design is built on CSS variables, making theming trivial:
+The color palette uses six CSS custom properties:
 
 ```css
 :root {
-    --background: 0 0% 4%;
-    --foreground: 0 0% 98%;
-    --primary: 180 100% 50%;    /* Cyan accent */
-    --accent: 263 70% 50%;      /* Purple secondary */
-    --muted: 0 0% 50%;
-    --border: 0 0% 14%;
+    --background: #0a0a0b;
+    --foreground: #fafafa;
+    --primary: #00ffff;
+    --card: #111113;
+    --border: rgba(255, 255, 255, 0.1);
+    --muted-foreground: #a1a1aa;
 }
 ```
 
-### Typography Scale
+Cyan (#00ffff) is the only color. Everything else is black, near-black, and gray. The constraint keeps things cohesive. Changing the accent color across the entire site means editing one hex value.
 
-Custom classes ensure consistent typography:
+Typography scales with `clamp()`:
 
 ```css
-.text-headline {
+.text-display {
     font-size: clamp(2.5rem, 5vw, 4rem);
     font-weight: 700;
     line-height: 1.1;
 }
-
-.text-title {
-    font-size: clamp(1.5rem, 3vw, 2rem);
-    font-weight: 600;
-}
 ```
 
-### Gradient Text
+Four levels: `.text-display` for the hero name, `.text-headline` for section headings, `.text-title` for sub-headings, `.text-body-lg` for intro paragraphs.
 
-The signature cyan-to-purple gradient:
+---
+
+## Micro-interactions: the full inventory
+
+I spent more time on micro-interactions than on any other part of the site. Here is every one, with exact implementation details.
+
+### Cursor proximity glow
+
+The hero description text has a large (400px by 500px) blurred cyan circle behind it. This circle tracks the mouse position using Framer Motion springs.
+
+The raw mouse position (0 to 1, normalized by viewport size) feeds into `useSpring` with stiffness 40 and damping 25. The spring output maps through `useTransform` to a range of -80px to +80px horizontally and -60px to +60px vertically. The result is a soft, lagging glow that follows your cursor without snapping.
+
+### Cursor trail
+
+A full-viewport `<canvas>` element sits at z-index 9998. On every `mousemove`, a new particle gets pushed into a ring buffer (max 25 particles). Each frame, particles age in milliseconds. When a particle exceeds 400ms, it gets removed.
+
+The drawing logic: alpha fades as `(1 - progress)^2` for a non-linear fade-out. Radius shrinks from 3.5px to about 1.2px. Each particle gets a cyan fill and an 8px blur shadow. The effect is subtle; most visitors won't consciously notice it.
+
+Touch devices and `prefers-reduced-motion` skip the effect entirely.
+
+### Velocity skew
+
+A `requestAnimationFrame` loop reads `window.scrollY` every frame and computes velocity (current minus previous). The velocity multiplied by 0.015 gives a target skew angle. A lerp with factor 0.1 smooths it, and the value is clamped between -1.5 and +1.5 degrees. The skew applies to the `<main>` element via inline `transform`.
+
+This comes from the Obys Agency signature. It makes fast scrolling feel physical without being distracting.
+
+### ScrollFillBlock
+
+The about section bio text starts at 15% opacity and fills in as you scroll. Implementation uses `useScroll` from Framer Motion with offset `["start 0.85", "end 0.65"]`. The scroll progress (0 to 1) drives a CSS `mask-image` gradient:
+
+```
+linear-gradient(to bottom, rgba(0,0,0,1) ${fill}%, rgba(0,0,0,0.15) ${fill + 12}%)
+```
+
+The 12% gap between fully opaque and dim creates a soft edge rather than a hard cutoff.
+
+### InlineHighlight
+
+Key terms in the bio and hero text get three layered effects:
+
+1. An underline that sweeps from 0% to 100% width on viewport entry, using a custom cubic bezier `[0.76, 0, 0.24, 1]`.
+2. A shimmer pass 150ms after the underline finishes. A one-third-width gradient stripe animates from -33% to 133% left position.
+3. On hover, a spring-based 1.03x scale with a glow behind the text.
+
+The component adds a `.inline-hl` class. This connects to the context dimming system.
+
+### Context dimming
+
+When you hover any `.inline-hl` element, all surrounding text in the same `.highlight-context` container dims to `rgba(255, 255, 255, 0.15)`. This uses the CSS `:has()` selector:
 
 ```css
-.gradient-text {
-    background: linear-gradient(135deg, #00ffff, #7c3aed);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+.highlight-context:has(.inline-hl:hover) {
+    color: rgba(255, 255, 255, 0.15);
 }
 ```
 
----
+The hovered highlight keeps its own color because it sets color inline. The dimming draws your eye to the highlighted term.
 
-## Interactive Features
+### ScrambleText
 
-### Custom Cursor
+Section sub-labels ("Experience", "About", "Portfolio") scramble through random characters before settling into their final text. The algorithm: each character has a lock time equal to its index multiplied by 50ms. A 30ms interval runs and checks elapsed time against each character's lock time. Unlocked characters show a random pick from `ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%!`. Locked characters show the real letter.
 
-A clean, reading-focused cursor that adapts to context:
+### ClipReveal
 
-| Context | Cursor Style |
-|---------|-------------|
-| Default | Small white dot with outer ring |
-| Text | Subtle I-beam indicator |
-| Links/Buttons | Pulsing cyan ring |
-| Inputs | Hidden (native cursor) |
+Section headings wipe in with a clip-path transition. The clip rectangle animates from covering 0% to 100% of the element's width, driven by `useInView`.
 
-### Scroll Progress
+### Animated gradient border
 
-A subtle progress bar at the top shows reading progress on long pages.
+The CTA buttons have a rotating cyan arc border. This uses CSS `@property` to register a `--border-angle` custom property as an `<angle>` type:
 
-### Easter Eggs 🎮
-
-The site includes hidden surprises:
-
-- **Konami Code** (↑↑↓↓←→←→BA): Confetti celebration!
-- **Matrix Rain**: Type "matrix" anywhere for a Neo-style effect
-- **Logo Secret**: Click the logo 5 times quickly
-- **Console Art**: Open DevTools for a custom greeting
-
----
-
-## API Integrations
-
-### GitHub Contributions
-
-Real-time contribution calendar fetched from GitHub's GraphQL API:
-
-```typescript
-// api/github/contributions/route.ts
-const query = `
-  query($username: String!) {
-    user(login: $username) {
-      contributionsCollection {
-        contributionCalendar {
-          totalContributions
-          weeks {
-            contributionDays {
-              date
-              contributionCount
-              color
-            }
-          }
-        }
-      }
-    }
-  }
-`;
+```css
+@property --border-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+}
 ```
 
-### Spotify Now Playing
+A `conic-gradient` uses `--border-angle` as its start angle. A `border-spin` keyframe rotates the angle from 0deg to 360deg over 3 seconds. The result: a single cyan highlight that sweeps around the button perimeter. Users with `prefers-reduced-motion` get a static cyan border instead.
 
-Shows what I'm currently listening to (when available).
+### 3D tilt on project cards
 
-### WakaTime Coding Stats
+Each project card computes `rotateX` and `rotateY` from the mouse position relative to the card center. The formula:
 
-Weekly breakdown of languages, projects, and coding hours.
+```
+rotateX = ((mouseY - centerY) / centerY) * -6
+rotateY = ((mouseX - centerX) / centerX) * 6
+```
+
+This runs on `mousemove` via direct DOM manipulation (not React state) to avoid re-renders. A perspective of 800px keeps the tilt subtle.
+
+### Other small things
+
+- Availability badge: `boxShadow` keyframes cycle between 0px and 16px green glow, repeating every 2.5 seconds.
+- Page transitions: `AnimatePresence` with `mode="wait"`, fade + 20px vertical slide, 400ms duration, custom ease `[0.22, 1, 0.36, 1]`.
+- MagneticButton: calculates offset from center on `mousemove`, applies spring animation with stiffness 150, damping 15, mass 0.1. Default strength multiplier is 0.3.
+- Confetti on contact form success: 60 canvas particles with random velocity, gravity at 0.25 per frame, rotation, and alpha fade at 0.012 per frame.
+- Back-to-top button: appears after 400px scroll, smooth scrolls to top.
 
 ---
 
-## Performance Optimization
+## Feature flags
 
-### Build-Time Rendering
+All visual effects run through a `featuresConfig` object in `config/features.config.ts`. Every effect, including the cursor trail, velocity skew, scroll progress, Konami code, and API integrations, has a boolean toggle. This matters for the open-source template: users fork the repo and turn off what they don't want.
 
-All pages are statically generated at build time, ensuring:
-- Instant page loads
-- Excellent SEO
-- Minimal JavaScript sent to client
+The GlobalEffects component reads these flags and conditionally renders each effect using `next/dynamic` for code splitting. Disabled effects ship zero JavaScript.
 
-### Image Optimization
+---
 
-Next.js Image component with:
-- Automatic WebP/AVIF conversion
-- Lazy loading
-- Responsive srcset
+## Easter eggs
 
-### Font Loading
+Four hidden features:
 
-Using `next/font` for zero layout shift:
+1. Konami code (up up down down left right left right B A): The component tracks the last 10 keypresses in a ref array. On match, 50 confetti particles animate with random colors and physics. The effect lasts 5 seconds.
+2. Matrix rain: typing "matrix" triggers a canvas-based falling-character effect.
+3. Logo secret: clicking the logo 5 times fast triggers a surprise.
+4. Console greeting: `initConsoleGreeting()` runs on mount and prints a styled message to DevTools console.
 
-```typescript
-import { Inter } from 'next/font/google';
+---
 
-const inter = Inter({ 
-    subsets: ['latin'],
-    display: 'swap',
-});
+## API routes
+
+Three `/api` routes fetch external data:
+
+`/api/github/contributions` hits GitHub's GraphQL API for the contribution calendar. The query pulls `contributionCalendar` from `contributionsCollection`, which gives daily contribution counts and colors.
+
+`/api/spotify/now-playing` calls the Spotify Web API. When I'm listening to something, the widget shows the track name and artist.
+
+`/api/wakatime/stats` pulls weekly coding time by language.
+
+Each route caches responses and fails silently. If an API is down, the widget hides. No error states cluttering the page.
+
+---
+
+## LLMs.txt
+
+The `app/(llms)/` route group exposes structured content for AI crawlers. It includes `llms.txt` (a summary page), `llms-full.txt` (all content concatenated), and separate routes for about, experience, projects, blog, and components. The idea: if an AI indexes my site, it gets clean structured text instead of parsing HTML.
+
+---
+
+## App layout and providers
+
+The root `layout.tsx` wraps everything in this order:
+
+1. `<html>` with `lang="en"` and `class="dark"`
+2. `<body>` with five font CSS variables (`--font-geist-sans`, `--font-geist-mono`, `--font-syne`, `--font-space-grotesk`, `--font-jetbrains-mono`)
+3. `SmoothScrollProvider` (Lenis)
+4. `GlobalEffects` (cursor, trail, skew, scroll progress, easter eggs)
+5. `BackToTop` component
+6. `Header`, `<main>` wrapped in `PageTransition`, `Footer`
+
+The `suppressHydrationWarning` on the body tag prevents React warnings from browser extensions like Grammarly that modify the DOM.
+
+---
+
+## Performance
+
+All pages prerender at build time. Build output is around 20 routes. Each is either a static page or a dynamic API endpoint.
+
+Images go through the Next.js Image component for automatic WebP/AVIF conversion, lazy loading, and responsive srcset.
+
+Fonts load through `next/font` with `display: swap` to prevent layout shift.
+
+Effects that need client-side APIs (cursor, canvas, scroll) load via `next/dynamic` with `ssr: false`, so they're split into separate bundles and never block the initial render.
+
+---
+
+## Project structure
+
+```
+portfolio/
+├── app/
+│   ├── (llms)/            # AI-readable content routes
+│   ├── api/               # GitHub, Spotify, WakaTime endpoints
+│   ├── blog/              # Blog listing + [slug]
+│   ├── projects/          # Projects listing + [slug]
+│   ├── components/        # UI component showcase + registry
+│   └── globals.css        # All CSS: variables, utilities, keyframes
+├── components/
+│   ├── ui/                # shadcn/ui primitives
+│   ├── sections/          # Hero, About, Experience, FeaturedWork, Blog, Contact, Testimonials
+│   ├── shared/            # TechPill, InlineHighlight, ScrollFillBlock, ScrambleText, ClipReveal, MagneticButton, BackToTop
+│   ├── effects/           # CursorTrail, CustomCursor, VelocitySkew, ScrollProgress
+│   ├── easter-eggs/       # KonamiHandler, MatrixRain, LogoSecret
+│   └── layout/            # Header, Footer, PageTransition
+├── config/
+│   ├── site.config.ts     # Name, bio, stats, social links
+│   ├── seo.config.ts      # Meta, OG, structured data
+│   ├── features.config.ts # Boolean toggles for all effects
+│   └── data/              # experience.ts, skills.ts, testimonials.ts, components.ts
+├── content/
+│   ├── blog/              # MDX blog posts
+│   └── projects/          # MDX project pages
+├── lib/
+│   ├── tech-icons.ts      # String-to-icon + color mapping
+│   ├── fonts.ts           # Font configuration
+│   └── utils.ts           # cn(), formatDate(), etc.
+└── velite.config.ts        # Content schemas + rehype plugins
 ```
 
 ---
 
-## Animation Philosophy
+## What I'd do differently
 
-Animations follow three principles:
+I over-built the animation layer early on. Several effects got cut because they felt sluggish on mid-range Android phones. The surviving ones all animate only `transform` and `opacity`, which are GPU-composited and avoid layout thrashing.
 
-1. **Purposeful**: Every animation serves a function (feedback, focus, or delight)
-2. **Performant**: Only animate transform/opacity (GPU-accelerated)
-3. **Restrained**: Subtle micro-interactions, not overwhelming motion
+I should have started with feature flags from day one. Adding `featuresConfig` retroactively meant rewiring every effect through a conditional check.
 
-Example using Framer Motion:
-
-```tsx
-<motion.div
-    initial={{ opacity: 0, y: 20 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ type: "spring", stiffness: 300, damping: 20 }}
->
-    {/* Content */}
-</motion.div>
-```
-
----
-
-## Deployment
-
-The site is deployed on **Vercel** with:
-
-- **Automatic deploys** on push to main
-- **Preview environments** for pull requests
-- **Edge caching** for global performance
-- **Analytics** for monitoring
+The CSS `:has()` selector for context dimming does not work in Firefox versions before 121. I chose to ship it anyway since the fallback (no dimming) is fine. The text is still readable.
 
 ---
 
 ## Contributing
 
-This portfolio is open source! Here's how you can contribute:
+Adding content to this site needs zero frontend knowledge.
 
-### Adding a Blog Post
+New blog post: create `content/blog/your-post.mdx` with the right frontmatter, write in markdown, merge. The build validates the schema.
 
-1. Create `content/blog/your-post.mdx`
-2. Add frontmatter (title, excerpt, publishedAt, tags)
-3. Write your content
-4. Run `npx velite` to validate
-5. Submit a PR
+New project: create `content/projects/your-project.mdx`, fill in the frontmatter, optionally add one line to `lib/tech-icons.ts` if your tech is not mapped yet.
 
-### Adding a Project
-
-1. Create `content/projects/your-project.mdx`
-2. Fill in the frontmatter
-3. Add tech stack icons to `lib/tech-icons.ts` if needed
-4. Submit a PR
+No CMS. No database. One pull request.
 
 ---
 
-## Lessons Learned
+## Coming up
 
-Building this portfolio taught me:
-
-1. **Content Architecture Matters**: Velite's type-safe approach prevents bugs
-2. **Design Tokens Scale**: CSS variables make consistent theming easy
-3. **Animations Need Restraint**: Less is more for professional feel
-4. **Open Source Design**: Make it easy for others to contribute
+- Dark/light theme toggle
+- Blog search
+- Newsletter signup
+- More easter eggs
 
 ---
 
-## What's Next?
-
-Future enhancements planned:
-
-- [ ] Dark/light theme toggle
-- [ ] Blog search functionality
-- [ ] Newsletter integration
-- [ ] More Easter eggs!
-
----
-
-## Conclusion
-
-This portfolio represents months of iteration and refinement. Every component, animation, and architectural decision was made with intention. I hope this deep dive inspires you to build your own dream portfolio.
-
-**The code is open source**—feel free to explore, learn from it, and contribute!
-
-If you have questions or suggestions, reach out on [GitHub](https://github.com/karanjot786) or [LinkedIn](https://linkedin.com/in/karanjotxsingh).
-
-Happy coding! 🚀
+The codebase is open source on [GitHub](https://github.com/karanjot786). Questions or suggestions: open an issue or reach out on [LinkedIn](https://linkedin.com/in/karanjot786).

@@ -3,8 +3,11 @@ import { Syne, Space_Grotesk, JetBrains_Mono, Geist, Geist_Mono } from "next/fon
 import "./globals.css";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { PageTransition } from "@/components/layout/page-transition";
 import { SmoothScrollProvider } from "@/components/providers/smooth-scroll";
 import { GlobalEffects } from "@/components/providers/global-effects";
+import { BackToTop } from "@/components/shared/back-to-top";
+// import { ConsentManager } from "@/components/consent-manager";
 import { siteConfig } from "@/config/site.config";
 import { seoConfig } from "@/config/seo.config";
 
@@ -69,17 +72,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang={seoConfig.language} className="dark">
+    <html lang={seoConfig.language} className="dark relative">
       <body
+        suppressHydrationWarning
         className={`${geistSans.variable} ${geistMono.variable} ${syne.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} antialiased scrollbar-thin`}
       >
         <SmoothScrollProvider>
           <GlobalEffects />
+          <BackToTop />
           <div className="relative min-h-screen flex flex-col">
             <Header />
-            <main className="flex-1">{children}</main>
+            <main className="flex-1"><PageTransition>{children}</PageTransition></main>
             <Footer />
           </div>
+          {/* <ConsentManager /> */}
         </SmoothScrollProvider>
       </body>
     </html>
